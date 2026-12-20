@@ -35,7 +35,7 @@
   /* Kachel- und Wischfarben */
   --k0: #7bd67f; --k1: #74bcff; --k2: #ff8f85; --k3: #f2b866; --k4: #e5d06c; --k5: #7be0ea; --k6: #97a9ff; --k7: #c5a8ff; --k8: #ffa3d1; --k9: #b6c2bd;
   --toast: #2c3431; --toast-text: #f0f4f2;
-  --kachel-text: #d3dcd8; --wisch-gut: #1f7a45; --wisch-weg: #a5342c; --schleier: rgb(0 0 0 / .55);
+  --kachel-text: #d3dcd8; --wisch-gut: #248a4c; --wisch-weg: #d93a30; --schleier: rgb(0 0 0 / .55);
   /* Abstände, Radien, Schatten */
   --a1: 4px; --a2: 8px; --a3: 12px; --a4: 16px; --a5: 20px; --a6: 24px; --a8: 32px; --a10: 40px; --rand-seite: 16px;
   --r1: 10px; --r2: 14px; --r3: 18px; --r4: 24px; --r-sheet: 28px; --r-rund: 999px; --radius: var(--r3);
@@ -450,6 +450,42 @@ dialog.sheetkopie[open]:not(.modus):not(.willkommen) { position: fixed; margin: 
 @keyframes ausblenden { to { opacity: 0; } } @keyframes sheetRunter { to { transform: translateY(var(--weg, 100%)); } }
 @media (min-width: 620px) { @keyframes sheetRunter { to { opacity: 0; transform: translateY(24px) scale(.97); } } }
 
+/* Kompakte Kopfleiste: erscheint, sobald der große Titel weggescrollt ist */
+#kompakt { position: fixed; z-index: 25; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 96px; pointer-events: none; }
+#kompakt::before { content: ''; position: absolute; inset: 0; background: var(--kopf-glas); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); border-bottom: .5px solid var(--rand); opacity: 0; transition: opacity .2s; }
+#kompakt-titel { position: relative; font: var(--t-headline); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .25s var(--kurve); }
+#kompakt-zurueck { position: absolute; left: 4px; top: 0; height: 44px; display: flex; align-items: center; gap: 2px; padding: 0 12px 0 4px; color: var(--akzent); text-decoration: none; font: var(--t-body); opacity: 0; transition: opacity .2s; } #kompakt-zurueck[hidden] { display: none; }
+#kompakt.an { pointer-events: auto; } #kompakt.an::before, #kompakt.an #kompakt-titel, #kompakt.an #kompakt-zurueck { opacity: 1; transform: none; }
+.ekkopf { top: 44px !important; }
+.ringkarte[hidden] { display: none; }
+
+/* Wischen in Listen im iOS-Stil */
+.wl, .wr { font: var(--t-headline); } .wl svg.i, .wr svg.i { width: 22px; height: 22px; transition: transform .2s var(--feder); }
+.hwisch { position: relative; overflow: hidden; touch-action: pan-y; }
+.hwisch + .hwisch .heutezeile::before { content: ''; position: absolute; top: 0; right: 0; left: 60px; border-top: .5px solid var(--trenner); }
+.hwisch .heutezeile { z-index: 1; background: var(--ebene1); }
+.hwisch .heutezeile:active { background: var(--ebene3); }
+.hwischweg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0 0 0 calc(100% - 96px); border: 0; background: var(--wisch-weg); color: #fff; font: 600 13px/16px var(--schrift); visibility: hidden; }
+.hwischweg svg.i { width: 22px; height: 22px; transition: transform .2s var(--feder); }
+.hwisch.offen .hwischweg { visibility: visible; } .hwisch.voll .hwischweg svg.i { transform: scale(1.2); }
+
+/* Toasts: überall gleich, unten über der Navigation */
+#toast, .undo { left: 50%; bottom: calc(var(--nav) + var(--unten) + 12px); min-height: 48px; display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 32px); padding: 4px 16px; border: 0; border-radius: var(--r2); background: var(--toast); color: var(--toast-text); font: var(--t-sub); font-weight: 600; box-shadow: var(--schatten2); }
+#toast:popover-open { animation: hoch .3s var(--feder); }
+.undo { padding: 4px 4px 4px 16px; animation: hoch .3s var(--feder); } .undo button { background: none; color: var(--akzent); font: var(--t-headline); padding: 0 12px; } .undo i { background: var(--akzent); opacity: .7; }
+@media (prefers-color-scheme: light) { .undo button { color: #6fdc9b; } .undo i { background: #6fdc9b; } }
+dialog .undo { bottom: calc(var(--nav) + var(--unten) + 92px); }
+
+/* Leere Zustände und Lade-Skelette */
+.leer .gross { font-size: 64px; line-height: 1; margin-bottom: 4px; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.leer h2, .leer h3 { font: var(--t-title3); }
+.skelett { display: grid; gap: 14px; padding: 8px 0; } .skelett > div { display: flex; align-items: center; gap: 12px; }
+.skelett i, .skelett b { display: block; position: relative; overflow: hidden; border-radius: 8px; background: var(--ebene3); }
+.skelett i { width: 44px; height: 54px; flex: none; } .skelett span { flex: 1; display: grid; gap: 9px; } .skelett b { height: 12px; width: 72%; } .skelett b + b { width: 46%; }
+.skelett i::after, .skelett b::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--trenner), transparent); transform: translateX(-100%); animation: schimmer 1.3s ease-in-out infinite; }
+@keyframes schimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .skelett i::after, .skelett b::after { animation: none; } #toast, .undo { animation: none !important; } }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { transition: none !important; } dialog[open], dialog[open]::backdrop { animation: none !important; } .szene i, .undo, .jubel, .jubel .kreis { animation: none !important; } }
 </style>
 </head>
@@ -463,6 +499,7 @@ dialog.sheetkopie[open]:not(.modus):not(.willkommen) { position: fixed; margin: 
 </header>
 <main id="inhalt" tabindex="-1"></main>
 </div>
+<div id="kompakt" aria-hidden="true"><a id="kompakt-zurueck" href="#/mehr" tabindex="-1" hidden><svg class="i"><use href="#i-chevron-left"/></svg>Zurück</a><span id="kompakt-titel"></span></div>
 <div id="entwurf"></div>
 <div id="leiste"></div>
 <nav class="haupt" aria-label="Hauptnavigation">
@@ -1070,7 +1107,28 @@ function zaehlen(el, ziel, von) {
   requestAnimationFrame(schritt);
   setTimeout(() => { el.textContent = fmt(ziel); }, dauer + 80); // falls der Browser keine Bilder zeichnet (Hintergrund)
 }
-function toast(text) {
+/** Lade-Skelett statt Drehkreis: graue Platzhalterzeilen, die leicht schimmern */
+const skelett = (text, n = 3) => `<div class="skelett" role="status"><span class="nurleser">${esc(text)}</span>${'<div aria-hidden="true"><i></i><span><b></b><b></b></span></div>'.repeat(n)}</div>`;
+/** Zahlen in box zählen vom letzten Stand zum neuen; Text und Einheit bleiben, nur die Zahl läuft */
+const zahlStand = new WeakMap();
+function zahlenNachziehen(box, sel) {
+  if (!box) return;
+  const els = [...box.querySelectorAll(sel)], alt = zahlStand.get(box) || [];
+  const neu = els.map((el) => { const t = el.firstChild, m = t?.nodeType === 3 && /^(-?[\d.]+(?:,\d+)?)/.exec(t.data); return m ? { t, wert: Number(m[1].replace(/\./g, '').replace(',', '.')), stellen: (m[1].split(',')[1] || '').length, rest: t.data.slice(m[1].length), text: t.data } : null; });
+  zahlStand.set(box, neu.map((x) => x?.wert));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  neu.forEach((x, i) => {
+    if (!x || alt[i] == null || alt[i] === x.wert) return;
+    const von = alt[i], t0 = performance.now(), dauer = 450, f = (v) => v.toLocaleString('de-DE', { minimumFractionDigits: x.stellen, maximumFractionDigits: x.stellen });
+    const schritt = (t) => { const p = Math.min(1, (t - t0) / dauer); x.t.data = p < 1 ? f(von + (x.wert - von) * (1 - (1 - p) ** 3)) + x.rest : x.text; if (p < 1) requestAnimationFrame(schritt); };
+    x.t.data = f(von) + x.rest;
+    requestAnimationFrame(schritt);
+    setTimeout(() => { x.t.data = x.text; }, dauer + 80);
+  });
+}
+/** Meldung unten über der Navigation; mit zurueck bekommt sie "Rückgängig" */
+function toast(text, zurueck) {
+  if (zurueck) return rueckgaengig(text, zurueck);
   const t = $('#toast');
   t.textContent = text;
   try { t.hidePopover(); } catch (e) {}
@@ -1190,7 +1248,7 @@ const ansichten = {
       const w = wertePlan(plan, false);
       return `<a class="karte" href="#/plan/${esc(plan.id)}"><div class="lm-kopf"><h2>${esc(plan.name)}</h2><span class="leise">${anzahl(plan.eintraege.length, 'Eintrag', 'Einträge')}</span></div>${summenKacheln(w)}</a>`;
     }).join('');
-    return `<div class="seitenkopf"><h1>Vorlagen</h1>${p.length ? `<button class="btn haupt" data-a="planNeu">${icon.plus}Neue Vorlage</button>` : ''}</div>` + (p.length ? `<div class="kacheln">${karten}</div>` : `<div class="karte leer"><h2>Noch keine Vorlage</h2><p>Eine Vorlage ist ein fertiger Tag aus Mahlzeiten und Lebensmitteln, zum Beispiel „Trainingstag“. Im Kalender setzt du sie mit einem Tippen auf mehrere Tage.</p><button class="btn haupt" data-a="planNeu">${icon.plus}Erste Vorlage anlegen</button></div>`);
+    return `<div class="seitenkopf"><h1>Vorlagen</h1>${p.length ? `<button class="btn haupt" data-a="planNeu">${icon.plus}Neue Vorlage</button>` : ''}</div>` + (p.length ? `<div class="kacheln">${karten}</div>` : `<div class="karte leer"><div class="gross" aria-hidden="true">📋</div><h2>Noch keine Vorlage</h2><p>Eine Vorlage ist ein fertiger Tag aus Mahlzeiten und Lebensmitteln, zum Beispiel „Trainingstag“. Im Kalender setzt du sie mit einem Tippen auf mehrere Tage.</p><button class="btn haupt" data-a="planNeu">${icon.plus}Erste Vorlage anlegen</button></div>`);
   },
 
   plan(id) {
@@ -1213,7 +1271,7 @@ const ansichten = {
 
   mahlzeiten() {
     const alle = [...Speicher.daten.mahlzeiten].sort(nachName);
-    return `<div class="seitenkopf"><h1>Mahlzeiten</h1>${alle.length ? `<button class="btn haupt" data-a="mahlzeitNeu">${icon.plus}Neue Mahlzeit</button>` : ''}</div>` + (alle.length ? `<div class="kacheln">${alle.map((m) => `<a class="karte" href="#/mahlzeit/${esc(m.id)}"><div class="lm-kopf"><h3>${esc(m.name)}</h3></div>${makrozeile(werteMahlzeit(m), 0)}<p class="leise" style="margin-top:6px">${m.zutaten.map((z) => esc(Speicher.finde('lebensmittel', z.lebensmittelId)?.name)).join(', ') || 'Noch keine Zutaten'}</p></a>`).join('')}</div>` : `<div class="karte leer"><h2>Noch keine Mahlzeit</h2><p>Stell dir aus deinen Lebensmitteln eine Mahlzeit zusammen, zum Beispiel „Frühstück Skyr-Bowl“. Du kannst sie in mehreren Plänen verwenden.</p><button class="btn haupt" data-a="mahlzeitNeu">${icon.plus}Erste Mahlzeit anlegen</button></div>`);
+    return `<div class="seitenkopf"><h1>Mahlzeiten</h1>${alle.length ? `<button class="btn haupt" data-a="mahlzeitNeu">${icon.plus}Neue Mahlzeit</button>` : ''}</div>` + (alle.length ? `<div class="kacheln">${alle.map((m) => `<a class="karte" href="#/mahlzeit/${esc(m.id)}"><div class="lm-kopf"><h3>${esc(m.name)}</h3></div>${makrozeile(werteMahlzeit(m), 0)}<p class="leise" style="margin-top:6px">${m.zutaten.map((z) => esc(Speicher.finde('lebensmittel', z.lebensmittelId)?.name)).join(', ') || 'Noch keine Zutaten'}</p></a>`).join('')}</div>` : `<div class="karte leer"><div class="gross" aria-hidden="true">🍽️</div><h2>Noch keine Mahlzeit</h2><p>Stell dir aus deinen Lebensmitteln eine Mahlzeit zusammen, zum Beispiel „Frühstück Skyr-Bowl“. Du kannst sie in mehreren Plänen verwenden.</p><button class="btn haupt" data-a="mahlzeitNeu">${icon.plus}Erste Mahlzeit anlegen</button></div>`);
   },
 
   mahlzeit(id) {
@@ -1260,7 +1318,7 @@ const ansichten = {
       <section class="karte stapel"><h2 style="margin:0">Alle Daten löschen</h2><p class="leise">Entfernt Artikel, Mahlzeiten, Vorlagen, Kalender, Einkaufslisten, Vorrat und Einstellungen aus diesem Browser.</p><div><button class="btn gefahr" data-a="allesLoeschen">Alle Daten löschen</button></div></section></div>`;
   },
 };
-const nichtGefunden = (ziel) => `<div class="karte leer"><h2>Nicht gefunden</h2><p>Dieser Eintrag wurde gelöscht.</p><a class="btn" href="${ziel}">Zur Übersicht</a></div>`;
+const nichtGefunden = (ziel) => `<div class="karte leer"><div class="gross" aria-hidden="true">🔍</div><h2>Nicht gefunden</h2><p>Dieser Eintrag wurde gelöscht.</p><a class="btn" href="${ziel}">Zur Übersicht</a></div>`;
 
 /* --- Teile der Planansicht --- */
 const summenKacheln = (w) => `<div class="summen">${MAKROS.map((m) => `<div><span class="leise">${m.farbe ? `<i style="background:${m.farbe}"></i>` : ''}${m.k === 'kohlenhydrate' ? 'KH' : m.name}</span><b class="zahl">${fmt(w[m.k])}<small>${m.e}</small></b></div>`).join('')}</div>`;
@@ -1299,6 +1357,7 @@ function eintragHtml(plan, e) {
 function planAktualisieren(plan) {
   const w = wertePlan(plan);
   $('#p-summe').innerHTML = summenKacheln(w);
+  zahlenNachziehen($('#p-summe'), 'b.zahl');
   $('#p-donut').innerHTML = donut(w);
   $('#p-beitrag').innerHTML = beitrag(plan, w);
   for (const el of document.querySelectorAll('.eintrag')) {
@@ -1323,6 +1382,7 @@ function entwurfLeiste(plan, w) {
     const d = Math.round(w[m.k] - alt[m.k]);
     return `<div>${m.kurz}<b>${fmt(w[m.k])}</b>${d > 0 ? '+' : d < 0 ? '−' : '±'}${fmt(Math.abs(d))}</div>`;
   }).join('')}</div><div class="knoepfe"><button class="btn" data-a="entwurfWeg">Verwerfen</button><button class="btn haupt" data-a="entwurfSpeichern">Übernehmen</button></div></div></section>`;
+  zahlenNachziehen($('#entwurf'), '.werte b');
 }
 /** q: neue Menge als Entwurf; null = zurück auf die Menge der Mahlzeit */
 function entwurfSetzen(plan, eId, zId, q) {
@@ -1341,7 +1401,7 @@ function zutatEditor(z) {
   return `<div class="zutat" data-z="${esc(z.id)}"><div class="name">${esc(lm.name)}<div class="leise" data-zg></div></div><button class="iconbtn" data-a="zutatLoeschen" data-z="${esc(z.id)}" aria-label="${esc(lm.name)} entfernen">${icon.x}</button><div class="rechts unten">${stepper(z, `data-z="${esc(z.id)}"`, lm)}${einheitWahl(lm, z.einheit, `data-c="einheit" data-z="${esc(z.id)}"`)}</div><div data-zw style="grid-column:1/-1"></div></div>`;
 }
 function mahlzeitAktualisieren(m) {
-  if ($('#m-werte')) $('#m-werte').innerHTML = werteraster(werteMahlzeit(m));
+  if ($('#m-werte')) { $('#m-werte').innerHTML = werteraster(werteMahlzeit(m)); zahlenNachziehen($('#m-werte'), '.werteraster b'); }
   for (const el of document.querySelectorAll('.zutat')) {
     const z = m.zutaten.find((x) => x.id === el.dataset.z), lm = Speicher.finde('lebensmittel', z.lebensmittelId);
     const zw = werteVon(lm, z);
@@ -1357,7 +1417,7 @@ function meineListe() {
   if (!viele) ui.suche = '';
   const gefunden = alle.filter((x) => (!ui.art || x.l.art === ui.art) && passt(x.l, ui.suche)), kurz = !ui.suche && !ui.alleMeine && !ui.art;
   const zeigen = kurz ? gefunden.slice(0, MEINE_KURZ) : gefunden;
-  $('#meine').innerHTML = !alle.length ? `<div class="karte leer"><p>Noch leer. Übernimm unten ein Lebensmittel, lege einen eigenen Artikel an oder lade die Startliste.</p><button class="btn" data-a="startdaten">Startliste laden</button></div>`
+  $('#meine').innerHTML = !alle.length ? `<div class="karte leer"><div class="gross" aria-hidden="true">📦</div><h2>Noch keine Artikel</h2><p>Übernimm unten ein Lebensmittel, lege einen eigenen Artikel an oder lade die Startliste.</p><button class="btn" data-a="startdaten">Startliste laden</button></div>`
     : (zeigen.length ? `<div class="kacheln" style="gap:8px">${zeigen.map(({ l, n }) => `<div class="lmkarte"><button data-a="lmBearbeiten" data-id="${esc(l.id)}"><h3>${esc(l.name)}${l.marke ? ` <span class="leise">${esc(l.marke)}</span>` : ''}</h3>${istHaus(l) ? `<span class="leise">${hausText(l)}</span>` : !hatWerte(l) ? `<span class="leise">${esc(l.kategorie)} · noch ohne Nährwerte</span>` : `${makrozeile(l.naehrwerte)}<span class="leise">pro 100 ${l.einheit}${n ? ` · in ${anzahl(n, 'Mahlzeit', 'Mahlzeiten')}` : ''} · ${esc(QUELLEN[l.quelle] || 'Manuell')}</span>`}</button><button class="iconbtn stern" data-a="favorit" data-id="${esc(l.id)}" aria-pressed="${!!l.favorit}" aria-label="${esc(l.name)} als Favorit">${sternSvg}</button></div>`).join('')}</div>` : '<p class="leise">Nichts gefunden.</p>')
     + (viele && !ui.suche && !ui.art ? `<button class="btn breit" data-a="alleMeine" style="margin-top:10px">${kurz ? `Alle ${alle.length} anzeigen` : 'Weniger anzeigen'}</button>` : '');
 }
@@ -1383,7 +1443,7 @@ function blsMehr() {
 function markenHtml(s, auswahl) {
   const n = s.treffer.length, knopf = auswahl ? 'data-nochmal' : 'data-a="offNochmal"';
   if (s.q.length < OFF_AB) return `<p class="leise">Tippe mindestens ${OFF_AB} Buchstaben, um deutsche Markenprodukte zu suchen.</p>`;
-  return (s.laedt ? `<p class="laedt">${n ? 'Suche weitere Markenprodukte …' : 'Suche Markenprodukte …'}</p>` : '')
+  return (s.laedt ? skelett(n ? 'Suche weitere Markenprodukte …' : 'Suche Markenprodukte …', n ? 2 : 4) : '')
     + (s.fehler ? `<p class="hinweis">${esc(s.fehler)}${n ? ' Unten stehen gespeicherte Treffer.' : ''} <button type="button" class="textlink" ${knopf}>Noch einmal versuchen</button></p>` : '')
     + (!n && !s.laedt && !s.fehler ? `<p class="leise">Kein Markenprodukt${istBarcode(s.q) ? ' mit diesem Barcode' : ''} gefunden. Prüfe die Schreibweise${istBarcode(s.q) ? '' : ', such nur nach der Marke'} oder leg es mit „Neu“ selbst an.</p>` : '')
     + s.treffer.map((p) => produktHtml(p, auswahl)).join('');
@@ -1530,6 +1590,21 @@ function zeichnen() {
     if ($('#app-version')) $('#app-version').textContent = `App-Version: ${v ? v.slice(15) : 'ohne Offline-Speicher'}`;
   }).catch(() => {});
   if (neu) { $('#rolle').scrollTop = 0; $('#inhalt').focus({ preventScroll: true }); }
+  // Seitenwechsel: kurz überblenden
+  if (neu && !matchMedia('(prefers-reduced-motion: reduce)').matches) for (const el of [$('#inhalt'), $('#kopftitel')]) el.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  kopfleiste();
+}
+/** Großer Titel scrollt weg, dann erscheint oben eine kompakte, halbtransparente Leiste mit dem Titel */
+function kopfleiste() {
+  const rolle = $('#rolle'), k = $('#kompakt'), h1 = $('#kopftitel h1') || $('#inhalt h1'), z = $('#zurueck');
+  const oben = rolle.getBoundingClientRect().top;
+  const an = h1 ? h1.getBoundingClientRect().bottom < oben + 46 : rolle.scrollTop > 24;
+  const titel = h1 ? h1.textContent : route().seite === 'mahlzeit' ? (aktuelleMahlzeit()?.name || '') : '', t = $('#kompakt-titel'), zk = $('#kompakt-zurueck');
+  if (t.textContent !== titel) t.textContent = titel;
+  if (zk.hidden !== z.hidden) zk.hidden = z.hidden;
+  if (zk.getAttribute('href') !== z.getAttribute('href')) zk.setAttribute('href', z.getAttribute('href'));
+  k.classList.toggle('an', an);
+  document.body.classList.toggle('kompakt-an', an);
 }
 const gehe = (hash) => { if (location.hash === hash) zeichnen(); else location.hash = hash; };
 
@@ -1541,7 +1616,13 @@ const istBelegt = (t) => eintraegeAm(t).length > 0;
 const werteAm = (t) => wertePlan({ id: 'tag', eintraege: eintraegeAm(t) }, false);
 /** Ändert den Tag im Speicherobjekt; leere Tage werden nicht aufbewahrt. Danach Speicher.sichern('kalender') */
 function tagSetzen(t, eintraege) { if (eintraege.length) Speicher.daten.kalender[t] = eintraege; else delete Speicher.daten.kalender[t]; }
-function kalenderFertig(text) { Speicher.sichern('kalender'); if (['kalender', 'heute'].includes(route().seite)) zeichnen(); if (text) toast(text); }
+function kalenderFertig(text, zurueck) { Speicher.sichern('kalender'); if (['kalender', 'heute'].includes(route().seite)) zeichnen(); if (text) toast(text, zurueck); }
+/** Eintrag aus einem Kalendertag nehmen, mit "Rückgängig" */
+function eintragWeg(t, eId) {
+  const vorher = eintraegeAm(t).slice();
+  tagSetzen(t, vorher.filter((x) => x.id !== eId));
+  kalenderFertig('Entfernt', () => { tagSetzen(t, vorher); kalenderFertig(); });
+}
 /** Kopiert Einträge in die Tage; art: 'ersetzen' oder 'dazu' */
 function inTageKopieren(tage, quelle, art) {
   const liste = kopie(quelle);
@@ -1580,11 +1661,13 @@ function heuteHtml() {
   const slots = Object.entries(SLOTS).map(([s, name]) => {
     const e = alle.filter((x) => x.slot === s), we = e.map((x) => werteEintrag({ id: 'tag' }, x, false)), k = we.reduce((a, x) => a + x.kcal, 0);
     return `<section class="heuteslot"><div class="heuteslotkopf"><h2>${name}</h2>${e.length ? `<span class="leise num">${fmt(k)} kcal</span>` : ''}<button class="iconbtn plusrund" data-a="tagHinzu" data-tag="${t}" data-slot="${s}" aria-label="${name}: hinzufügen">${icon.plus}</button></div>
-      ${e.length ? `<div class="gruppe">${e.map((x, i) => `<button class="heutezeile" data-a="tagMahlzeit" data-tag="${t}" data-e="${esc(x.id)}"><span class="symbol">${istEinzeln(x) ? icon.apfel : ic('utensils')}</span><span class="mitte">${esc(eintragName(x))}</span><span class="wert num">${fmt(we[i].kcal)} kcal</span>${ic('chevron-right')}</button>`).join('')}</div>` : ''}</section>`;
+      ${e.length ? `<div class="gruppe">${e.map((x, i) => `<div class="hwisch"><button class="hwischweg" data-a="heuteWeg" data-tag="${t}" data-e="${esc(x.id)}" tabindex="-1" aria-hidden="true">${ic('trash-2')}<span>Entfernen</span></button><button class="heutezeile" data-a="tagMahlzeit" data-tag="${t}" data-e="${esc(x.id)}"><span class="symbol">${istEinzeln(x) ? icon.apfel : ic('utensils')}</span><span class="mitte">${esc(eintragName(x))}</span><span class="wert num">${fmt(we[i].kcal)} kcal</span>${ic('chevron-right')}</button></div>`).join('')}</div>` : ''}</section>`;
   }).join('');
+  const leer = `<section class="karte leer"><div class="gross" aria-hidden="true">🍳</div><h2>Heute ist noch nichts geplant</h2><p>Trag ein, was du heute isst, dann siehst du hier deine Makroverteilung.</p>${Speicher.daten.plaene.length ? '<button class="btn haupt" data-a="vorlageWaehlen">Vorlage anwenden</button>' : `<button class="btn haupt" data-a="tagHinzu" data-tag="${t}" data-slot="fruehstueck">${icon.plus}Frühstück eintragen</button>`}</section>`;
   return `<div class="seitenkopf"><div class="titelblock"><p class="ueberzeile">${esc(tagLang(t))}</p><h1>Heute</h1></div></div>
     <div class="stapel heuteseite">
-      <section class="karte ringkarte" aria-label="Makroverteilung heute: ${fmt(w.kcal)} kcal${summe ? ', ' + teile.map((m, i) => `${m.name} ${p[i]} %`).join(', ') : ''}">
+      ${alle.length ? '' : leer}
+      <section class="karte ringkarte" ${alle.length ? '' : 'hidden'} aria-label="Makroverteilung heute: ${fmt(w.kcal)} kcal${summe ? ', ' + teile.map((m, i) => `${m.name} ${p[i]} %`).join(', ') : ''}">
         <div class="ringbox" aria-hidden="true"><svg viewBox="0 0 200 200">${ringe}</svg><div class="ringmitte"><b data-kcal="${Math.round(w.kcal)}">${fmt(w.kcal)}</b><span>kcal</span></div></div>
         <div class="legende" aria-hidden="true">${legende}</div>
         <p class="leise ringhinweis">${alle.length ? 'Anteile an den Kalorien des Tages' : 'Noch nichts für heute geplant. Mit + trägst du ein, was du isst.'}</p>
@@ -1599,7 +1682,9 @@ function heuteAnimieren() {
   const setzen = (c, a) => { const u = 2 * Math.PI * c.r.baseVal.value; c.style.strokeDasharray = `${Math.max(0, a * u - 1)} ${u}`; c.style.strokeOpacity = a > 0.004 ? 1 : 0; };
   const vorher = ui.ringe || [], ziel = ringe.map((c) => Number(c.dataset.anteil)), kcal = Number(z.dataset.kcal);
   ringe.forEach((c, i) => { c.style.transition = 'none'; setzen(c, vorher[i] ?? 0); });
-  requestAnimationFrame(() => requestAnimationFrame(() => ringe.forEach((c, i) => { c.style.transition = ''; setzen(c, ziel[i]); })));
+  const fuellen = () => ringe.forEach((c, i) => { c.style.transition = ''; setzen(c, ziel[i]); });
+  requestAnimationFrame(() => requestAnimationFrame(fuellen));
+  setTimeout(fuellen, 120); // falls gerade kein Bild gezeichnet wird
   zaehlen(z, kcal, ui.kcalVorher ?? 0);
   ui.ringe = ziel; ui.kcalVorher = kcal;
 }
@@ -1615,7 +1700,7 @@ function kalenderHtml() {
     <div class="woche">${tage.map(tagHtml).join('')}</div>
     <div class="reihe" style="margin:14px 0"><button class="btn haupt" data-a="ekKalender">Auf die Einkaufsliste</button><button class="btn" data-a="vorlageWaehlen">Vorlage anwenden</button><button class="btn" data-a="wocheKopieren">Woche kopieren</button></div>
     <section class="karte"><h2>Wochenübersicht</h2>${n ? `<p class="leise" style="margin:-6px 0 10px">Kalorien pro Tag</p><div class="chart" role="img" aria-label="Kalorien pro Tag: ${daten.map((d) => `${tagText(d.t)} ${d.w ? fmt(d.w.kcal) + ' kcal' : 'leer'}`).join(', ')}">${daten.map((d) => `<div title="${tagText(d.t)}: ${d.w ? fmt(d.w.kcal) + ' kcal' : 'leer'}"><span class="saeule">${d.w ? `${fmt(d.w.kcal)}<i style="height:${Math.max(d.w.kcal / max * 78, 1)}%"></i>` : ''}</span><span class="${d.t === jetzt_ ? 'jetzt' : ''}">${tagText(d.t).slice(0, 2)}</span></div>`).join('')}</div>
-      <table><thead><tr><th></th><th>kcal</th><th>Eiweiß</th><th>KH</th><th>Fett</th></tr></thead><tbody><tr><td>Ø pro Tag</td>${MAKROS.map((m) => `<td><b>${fmt(schnitt[m.k])}</b>${m.e === 'g' ? ' g' : ''}</td>`).join('')}</tr><tr><td>Summe</td>${MAKROS.map((m) => `<td>${fmt(summe[m.k])}${m.e === 'g' ? ' g' : ''}</td>`).join('')}</tr></tbody></table><p class="leise" style="margin-top:12px">Durchschnitt über ${n === 1 ? '1 Tag' : n + ' Tage'} mit Mahlzeiten.</p>` : '<p class="leise">Sobald du Mahlzeiten einträgst, siehst du hier Summe und Durchschnitt.</p>'}</section>`;
+      <table><thead><tr><th></th><th>kcal</th><th>Eiweiß</th><th>KH</th><th>Fett</th></tr></thead><tbody><tr><td>Ø pro Tag</td>${MAKROS.map((m) => `<td><b>${fmt(schnitt[m.k])}</b>${m.e === 'g' ? ' g' : ''}</td>`).join('')}</tr><tr><td>Summe</td>${MAKROS.map((m) => `<td>${fmt(summe[m.k])}${m.e === 'g' ? ' g' : ''}</td>`).join('')}</tr></tbody></table><p class="leise" style="margin-top:12px">Durchschnitt über ${n === 1 ? '1 Tag' : n + ' Tage'} mit Mahlzeiten.</p>` : '<div class="leer"><div class="gross" aria-hidden="true">🗓️</div><h3>Diese Woche ist noch leer</h3><p>Trag Mahlzeiten in die Tage ein, dann siehst du hier Summe und Durchschnitt.</p><button class="btn haupt" data-a="vorlageWaehlen">Vorlage anwenden</button></div>'}</section>`;
 }
 
 /* Kalendertag und Vorlage haben dieselben Slots; der Ort weiß, wo die Einträge liegen und wie gespeichert wird */
@@ -1702,7 +1787,7 @@ function einzelnDialog(ort, eId, q) {
   d.addEventListener('click', (ev) => {
     const slot = ev.target.closest('[data-slotneu]')?.dataset.slotneu;
     if (slot && slot !== e.slot) fertig({ slot });
-    else if (ev.target.closest('[data-weg]')) { d.close(); ort.vergessen(eId); ort.setzen(ort.eintraege().filter((x) => x.id !== eId)); toast('Entfernt'); }
+    else if (ev.target.closest('[data-weg]')) { const vorher = ort.eintraege().slice(); d.close(); ort.vergessen(eId); ort.setzen(ort.eintraege().filter((x) => x.id !== eId)); toast('Entfernt', () => ort.setzen(vorher)); }
   });
 }
 const verschieben = (e) => `<div><p class="leise" style="margin-bottom:6px">Verschieben nach</p><div class="reihe">${Object.entries(SLOTS).map(([s, name]) => `<button type="button" class="chip" data-slotneu="${s}" aria-pressed="${s === e.slot}">${name}</button>`).join('')}</div></div>`;
@@ -1717,7 +1802,7 @@ function tagMahlzeitDialog(t, eId) {
   d.addEventListener('click', (ev) => {
     const slot = ev.target.closest('[data-slotneu]')?.dataset.slotneu, was = ev.target.closest('[data-t]')?.dataset.t;
     if (slot) { d.close(); if (slot !== e.slot) { e.slot = slot; kalenderFertig(`Verschoben zu ${SLOTS[slot]}`); } }
-    else if (was === 'weg') { d.close(); tagSetzen(t, eintraegeAm(t).filter((x) => x.id !== eId)); kalenderFertig('Entfernt'); }
+    else if (was === 'weg') { d.close(); eintragWeg(t, eId); }
     else if (was === 'tauschen') { d.close(); slotAuswahl(tagOrt(t), e.slot, eId); }
   });
 }
@@ -2090,7 +2175,7 @@ function kachelHtml(p) {
 }
 function zeileHtml(p) {
   const t = postenTeile(p);
-  return `<div class="wisch" data-f="p:${esc(p.id)}" data-p="${esc(p.id)}"><span class="wl" aria-hidden="true">${BILD.haken}Gekauft</span><span class="wr" aria-hidden="true">Löschen</span><div class="zeile"><button class="zeilenknopf" data-a="ekKauf" data-p="${esc(p.id)}" aria-label="${esc(t.ansage)}. Als gekauft markieren"><i class="kreis"></i><span class="emoji" aria-hidden="true">${esc(emojiVon(t.lm))}</span><span class="t"><b>${esc(t.lm.name)}</b>${p.notiz || t.vorrat ? `<small>${esc([p.notiz, t.vorrat && `Vorrat: ${t.vorrat}`].filter(Boolean).join(' · '))}</small>` : ''}</span>${t.regel}<span class="m">${esc(t.menge)}</span></button><button class="iconbtn" data-a="ekBearbeiten" data-p="${esc(p.id)}" aria-label="${esc(t.lm.name)} bearbeiten">${BILD.mehr}</button></div></div>`;
+  return `<div class="wisch" data-f="p:${esc(p.id)}" data-p="${esc(p.id)}"><span class="wl" aria-hidden="true">${BILD.haken}Gekauft</span><span class="wr" aria-hidden="true">Löschen${ic('trash-2')}</span><div class="zeile"><button class="zeilenknopf" data-a="ekKauf" data-p="${esc(p.id)}" aria-label="${esc(t.ansage)}. Als gekauft markieren"><i class="kreis"></i><span class="emoji" aria-hidden="true">${esc(emojiVon(t.lm))}</span><span class="t"><b>${esc(t.lm.name)}</b>${p.notiz || t.vorrat ? `<small>${esc([p.notiz, t.vorrat && `Vorrat: ${t.vorrat}`].filter(Boolean).join(' · '))}</small>` : ''}</span>${t.regel}<span class="m">${esc(t.menge)}</span></button><button class="iconbtn" data-a="ekBearbeiten" data-p="${esc(p.id)}" aria-label="${esc(t.lm.name)} bearbeiten">${BILD.mehr}</button></div></div>`;
 }
 const wagenKachel = (p) => { const l = artikelVon(p); return `<button class="mini" style="--k:${katFarbe(l.kategorie)}" data-a="ekZurueck" data-p="${esc(p.id)}" aria-label="${esc(l.name)}, ${esc(kaufText(l, p))}. Zurück auf die Liste"><span class="emoji" aria-hidden="true">${esc(emojiVon(l))}</span><b>${esc(l.name)}</b><small>${esc(kaufText(l, p))}</small></button>`; };
 const leerHtml = (imWagen) => `<div class="ekleer"><div class="szene" aria-hidden="true"><i>🥕</i><i>🥖</i><i>🍎</i><i>🧀</i><span>${imWagen ? '🛒' : '🧺'}</span></div><h2>${imWagen ? 'Alles im Wagen' : 'Hier ist noch Platz'}</h2><p class="leise">${imWagen ? 'Schließ den Einkauf ab, dann wandert alles in deinen Vorrat.' : 'Tippe oben ein, was du brauchst, oder wähle einen Vorschlag.'}</p></div>`;
@@ -2632,6 +2717,7 @@ const kalenderAktionen = {
   tagMenue: (el) => tagMenue(el.dataset.tag),
   tagHinzu: (el) => slotAuswahl(tagOrt(el.dataset.tag), el.dataset.slot),
   tagMahlzeit: (el) => tagMahlzeitDialog(el.dataset.tag, el.dataset.e),
+  heuteWeg: (el) => { hwOffen = null; eintragWeg(el.dataset.tag, el.dataset.e); },
   vorlageWaehlen: () => vorlageDialog(),
   vonKalender() { ui.vonKalender = route().seite === 'heute' ? 'heute' : true; return 'weiter'; },
   async wocheKopieren() {
@@ -3155,6 +3241,60 @@ document.addEventListener('toggle', (ev) => {
   const tag = ev.target.matches?.('details.tag') && !amDesktop() && ev.target.dataset.tag;
   if (tag) ui.tagOffen[tag] = ev.target.open;
 }, true);
+/* Heute: Zeile nach links wischen zeigt "Entfernen" wie in iOS; ganz durchwischen entfernt sofort */
+const HW_BREIT = 96;
+let hw = null, hwOffen = null, hwSchluckt = false;
+function hwZu(z = hwOffen) {
+  if (!z) return;
+  const el = $('.heutezeile', z);
+  el.style.transition = 'transform .3s var(--kurve)'; el.style.transform = '';
+  z.classList.remove('offen', 'voll');
+  if (hwOffen === z) hwOffen = null;
+}
+document.addEventListener('pointerdown', (ev) => {
+  hwSchluckt = false;
+  const z = ev.target.closest?.('.hwisch');
+  if (hwOffen && hwOffen !== z && hwOffen.isConnected) { hwZu(); hwSchluckt = true; } // Tippen daneben schließt nur
+  if (!z || ev.button || ev.target.closest('.hwischweg')) return;
+  hw = { z, el: $('.heutezeile', z), x: ev.clientX, y: ev.clientY, t: performance.now(), basis: z === hwOffen ? -HW_BREIT : 0, aktiv: false, dx: 0, id: ev.pointerId };
+});
+document.addEventListener('pointermove', (ev) => {
+  if (!hw || ev.pointerId !== hw.id) return;
+  const dx = ev.clientX - hw.x;
+  if (!hw.aktiv) {
+    if (Math.abs(ev.clientY - hw.y) > 10) { hw = null; return; }
+    if (Math.abs(dx) < 8) return;
+    hw.aktiv = true; hwSchluckt = true;
+    try { hw.z.setPointerCapture(ev.pointerId); } catch (e) { /* Zeiger schon weg */ }
+    hw.el.style.transition = 'none';
+  }
+  let x = hw.basis + dx;
+  if (x > 0) x /= 4; // nach rechts nur mit Widerstand
+  const voll = x < -hw.z.offsetWidth * .6;
+  if (voll !== hw.z.classList.contains('voll')) { hw.z.classList.toggle('voll', voll); try { navigator.vibrate?.(10); } catch (e) { /* egal */ } }
+  hw.z.classList.toggle('offen', x < -2);
+  hw.dx = x; hw.el.style.transform = `translateX(${x}px)`;
+});
+for (const art of ['pointerup', 'pointercancel']) document.addEventListener(art, (ev) => {
+  setTimeout(() => { hwSchluckt = false; }, 350); // falls nach dem Wischen kein Klick kommt
+  if (!hw || ev.pointerId !== hw.id) return;
+  const { z, el, dx, t, basis, aktiv } = hw; hw = null;
+  if (!aktiv) { if (basis) { hwZu(z); hwSchluckt = true; } return; }
+  const tempo = (dx - basis) / Math.max(1, performance.now() - t);
+  if (dx < -z.offsetWidth * .6 && ev.type === 'pointerup') {
+    const weg = () => eintragWeg($('.hwischweg', z).dataset.tag, $('.hwischweg', z).dataset.e);
+    hwOffen = null;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return weg();
+    el.style.transition = 'transform .18s ease-in'; el.style.transform = `translateX(${-z.offsetWidth}px)`;
+    setTimeout(weg, 180);
+  } else if (ev.type === 'pointerup' && (dx < -HW_BREIT / 2 || tempo < -.4)) {
+    if (hwOffen && hwOffen !== z) hwZu();
+    el.style.transition = 'transform .35s var(--feder)'; el.style.transform = `translateX(${-HW_BREIT}px)`;
+    z.classList.add('offen'); z.classList.remove('voll'); hwOffen = z;
+  } else hwZu(z);
+});
+document.addEventListener('click', (ev) => { if (hwSchluckt) { hwSchluckt = false; if (ev.target.closest('#inhalt')) { ev.stopPropagation(); ev.preventDefault(); } } }, true);
+$('#rolle').addEventListener('scroll', kopfleiste, { passive: true });
 document.addEventListener('scroll', (ev) => { // BLS-Liste: beim Scrollen nachladen
   const el = ev.target;
   if (el.id === 'bls' && ui.bls.n < ui.bls.treffer.length && el.scrollTop + el.clientHeight > el.scrollHeight - 600) blsMehr();
