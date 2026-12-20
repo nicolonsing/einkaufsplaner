@@ -1,7 +1,7 @@
 /* Service Worker: hält die App-Dateien vor, damit sie auch ohne Internet startet.
    VERSION setzt werkzeug/veroeffentlichen.rb bei jeder Änderung neu. Eine neue Version lädt im Hintergrund
    und wird erst aktiv, wenn man in der App auf "Neu laden" tippt oder sie ganz geschlossen war. */
-const VERSION = 'e5265c66a2';
+const VERSION = '38200ffc21';
 const PRAEFIX = 'einkaufsplaner-';
 const DATEIEN = ['index.html', 'manifest.json', 'bls.json', 'lib/zxing.min.js', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
