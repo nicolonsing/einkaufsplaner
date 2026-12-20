@@ -11,7 +11,7 @@ WURZEL = File.expand_path('..', __dir__)
 # Nur diese Dateien landen im öffentlichen Repository. Backups oder anderes im Ordner bleiben auf dem Mac.
 APP = %w[index.html manifest.json bls.json bls.js lib/zxing.min.js lib/zxing-LICENSE.txt icons/icon.svg icons/apple-touch-icon.png
          icons/icon-192.png icons/icon-512.png icons/maskable-192.png icons/maskable-512.png]
-DATEIEN = APP + ['sw.js', 'README.md', '.gitignore', '.nojekyll', 'werkzeug/icons.rb', 'werkzeug/veroeffentlichen.rb', 'Einkaufsplaner starten.command']
+DATEIEN = APP + ['design.html', 'lib/lucide-LICENSE.txt', 'sw.js', 'README.md', '.gitignore', '.nojekyll', 'werkzeug/icons.rb', 'werkzeug/veroeffentlichen.rb', 'Einkaufsplaner starten.command']
 GH = [File.expand_path('~/.local/bin/gh'), '/opt/homebrew/bin/gh', '/usr/local/bin/gh'].find { |x| File.executable?(x) } || 'gh'
 
 def gh(pfad, methode = 'GET', daten = nil, darf_fehlen = false)

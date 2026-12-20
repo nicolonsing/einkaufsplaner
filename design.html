@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0f1312" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
+<title>Einkaufsplaner – Design-System</title>
+<style>
+/* ============================================================
+   Design-System: alle Farben, Abstände, Radien, Schatten und Schriftgrößen.
+   Dunkel ist Standard; Hell kommt aus der Systemeinstellung.
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  /* Ebenen: Hintergrund → Karte → erhöht → Füllung */
+  --bg: #0f1312; --ebene1: #181d1c; --ebene2: #222927; --ebene3: #2c3431;
+  --trenner: rgb(255 255 255 / .08); --rand: rgb(255 255 255 / .10);
+  --kopf-glas: rgb(15 19 18 / .72);
+  /* Text */
+  --text: #f0f4f2; --text2: #a6b1ad; --text3: #7d8884;
+  /* Aktionen und Zustände */
+  --akzent: #43cf7c; --akzent-text: #062313; --akzent-weich: rgb(67 207 124 / .16);
+  --knopf: #e6eeea; --knopf-text: #101513;
+  --gefahr: #ff6961; --gefahr-weich: rgb(255 105 97 / .14);
+  --warnung: #ffd84d;
+  /* Makros: Kalorien neutral, Eiweiß blau, Kohlenhydrate orange, Fett gelb (geprüft auf Farbfehlsichtigkeit) */
+  --kcal: var(--text); --protein: #4f9dff; --kh: #ff7a45; --fett: #f5cf3a;
+  /* Abstände (4er-Raster) */
+  --a1: 4px; --a2: 8px; --a3: 12px; --a4: 16px; --a5: 20px; --a6: 24px; --a8: 32px; --a10: 40px;
+  --rand-seite: 16px;
+  /* Radien */
+  --r1: 10px; --r2: 14px; --r3: 18px; --r4: 24px; --r-sheet: 28px; --r-rund: 999px;
+  /* Schatten */
+  --schatten1: 0 1px 2px rgb(0 0 0 / .3), 0 4px 12px rgb(0 0 0 / .22);
+  --schatten2: 0 10px 30px rgb(0 0 0 / .45);
+  /* Schrift (iOS-Stufen) */
+  --schrift: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --schrift-rund: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif;
+  --t-large: 700 34px/41px var(--schrift); --t-title1: 700 28px/34px var(--schrift); --t-title2: 700 22px/28px var(--schrift); --t-title3: 600 20px/25px var(--schrift);
+  --t-headline: 600 17px/22px var(--schrift); --t-body: 400 17px/22px var(--schrift); --t-callout: 400 16px/21px var(--schrift);
+  --t-sub: 400 15px/20px var(--schrift); --t-footnote: 400 13px/18px var(--schrift); --t-caption: 400 12px/16px var(--schrift);
+  /* Bewegung */
+  --dauer: .28s; --kurve: cubic-bezier(.2, .8, .2, 1); --feder: cubic-bezier(.32, 1.25, .45, 1);
+  --nav: 56px; --unten: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: light) { :root:not([data-thema=dunkel]) { color-scheme: light;
+  --bg: #f2f4f3; --ebene1: #ffffff; --ebene2: #ffffff; --ebene3: #e6eae8; --trenner: rgb(16 21 19 / .09); --rand: rgb(16 21 19 / .08); --kopf-glas: rgb(242 244 243 / .78);
+  --text: #101513; --text2: #5b6763; --text3: #828d89; --akzent: #1f8a4c; --akzent-text: #ffffff; --akzent-weich: rgb(31 138 76 / .12); --knopf: #101513; --knopf-text: #ffffff;
+  --gefahr: #d93a30; --gefahr-weich: rgb(217 58 48 / .1); --warnung: #a87b00; --protein: #1f6fe5; --kh: #c2410c; --fett: #d9a800;
+  --schatten1: 0 1px 2px rgb(16 21 19 / .06), 0 4px 14px rgb(16 21 19 / .07); --schatten2: 0 12px 32px rgb(16 21 19 / .16); } }
+:root[data-thema=hell] { color-scheme: light;
+  --bg: #f2f4f3; --ebene1: #ffffff; --ebene2: #ffffff; --ebene3: #e6eae8; --trenner: rgb(16 21 19 / .09); --rand: rgb(16 21 19 / .08); --kopf-glas: rgb(242 244 243 / .78);
+  --text: #101513; --text2: #5b6763; --text3: #828d89; --akzent: #1f8a4c; --akzent-text: #ffffff; --akzent-weich: rgb(31 138 76 / .12); --knopf: #101513; --knopf-text: #ffffff;
+  --gefahr: #d93a30; --gefahr-weich: rgb(217 58 48 / .1); --warnung: #a87b00; --protein: #1f6fe5; --kh: #c2410c; --fett: #d9a800;
+  --schatten1: 0 1px 2px rgb(16 21 19 / .06), 0 4px 14px rgb(16 21 19 / .07); --schatten2: 0 12px 32px rgb(16 21 19 / .16); }
+/* ---------- Grundlagen ---------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--t-body); -webkit-font-smoothing: antialiased; padding: env(safe-area-inset-top) 0 calc(var(--nav) + var(--unten) + var(--a8)); -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+.zahl, .num { font-variant-numeric: tabular-nums; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--protein) 70%, white); outline-offset: 2px; }
+.t-large { font: var(--t-large); letter-spacing: .01em; } .t-title1 { font: var(--t-title1); } .t-title2 { font: var(--t-title2); } .t-title3 { font: var(--t-title3); }
+.t-headline { font: var(--t-headline); } .t-body { font: var(--t-body); } .t-callout { font: var(--t-callout); } .t-sub { font: var(--t-sub); color: var(--text2); } .t-footnote { font: var(--t-footnote); color: var(--text2); } .t-caption { font: var(--t-caption); color: var(--text2); }
+.seite { max-width: 680px; margin: 0 auto; padding: 0 var(--rand-seite); display: grid; gap: var(--a8); }
+.abschnitt { display: grid; gap: var(--a3); } .abschnitt > h2 { font: var(--t-footnote); color: var(--text2); text-transform: uppercase; letter-spacing: .04em; padding: 0 var(--a4); }
+
+/* Gedrückt: leicht kleiner und dunkler, fühlt sich "physisch" an */
+.tippbar { transition: transform .16s var(--kurve), filter .16s; }
+.tippbar:active { transform: scale(.97); filter: brightness(.86); }
+
+/* ---------- Kopfleiste: großer Titel, beim Scrollen kompakt und gläsern ---------- */
+.kopfleiste { position: sticky; top: 0; z-index: 10; height: 44px; display: flex; align-items: center; justify-content: center; margin: 0 calc(-1 * var(--rand-seite)); padding: 0 var(--a2); }
+.kopfleiste::before { content: ''; position: absolute; inset: calc(-1 * env(safe-area-inset-top)) 0 0; background: var(--kopf-glas); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); border-bottom: .5px solid var(--trenner); opacity: 0; transition: opacity .2s; }
+.kopfleiste .klein { position: relative; font: var(--t-headline); opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s var(--kurve); }
+.kopfleiste .rechts { position: absolute; right: var(--a2); display: flex; }
+body.gescrollt .kopfleiste::before, body.gescrollt .kopfleiste .klein { opacity: 1; transform: none; }
+.grosstitel { font: var(--t-large); padding: var(--a1) 0 var(--a2); }
+
+/* ---------- Karten und gruppierte Listen ---------- */
+.karte { background: var(--ebene1); border-radius: var(--r3); padding: var(--a4); box-shadow: var(--schatten1); }
+.gruppe { background: var(--ebene1); border-radius: var(--r3); overflow: hidden; box-shadow: var(--schatten1); }
+.zeile { position: relative; display: flex; align-items: center; gap: var(--a3); min-height: 52px; padding: var(--a2) var(--a4); width: 100%; border: 0; background: none; text-align: left; }
+.zeile + .zeile::before { content: ''; position: absolute; top: 0; right: 0; left: 60px; border-top: .5px solid var(--trenner); }
+.zeile .symbol { width: 32px; height: 32px; border-radius: var(--r1); display: grid; place-items: center; flex: none; color: #fff; } .zeile .symbol svg { width: 18px; height: 18px; }
+.zeile .mitte { flex: 1; min-width: 0; } .zeile .mitte small { display: block; font: var(--t-footnote); color: var(--text2); } .zeile .wert { color: var(--text2); } .zeile > svg:last-child { color: var(--text3); width: 18px; }
+.zeile.tippbar:active { transform: none; background: var(--ebene3); filter: none; }
+
+/* Ebenen-Vorschau */
+.ebenen { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--a2); }
+.ebenen div { height: 72px; border-radius: var(--r2); display: grid; place-items: end start; padding: var(--a2); font: var(--t-caption); color: var(--text2); }
+.farben { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--a2); }
+.farbe { display: grid; gap: var(--a1); font: var(--t-caption); color: var(--text2); } .farbe i { height: 44px; border-radius: var(--r1); box-shadow: inset 0 0 0 .5px var(--rand); } .farbe b { font: var(--t-footnote); font-weight: 600; color: var(--text); }
+
+/* ---------- Knöpfe ---------- */
+.knopf { min-height: 50px; padding: 0 var(--a5); border: 0; border-radius: var(--r2); font: var(--t-headline); display: inline-flex; align-items: center; justify-content: center; gap: var(--a2); }
+.knopf.haupt { background: var(--akzent); color: var(--akzent-text); }
+.knopf.zweit { background: var(--akzent-weich); color: var(--akzent); }
+.knopf.neutral { background: var(--ebene3); color: var(--text); }
+.knopf.gefahr { background: var(--gefahr-weich); color: var(--gefahr); }
+.knopf.schlicht { background: none; color: var(--akzent); padding: 0 var(--a2); min-height: 44px; }
+.knopf.klein { min-height: 36px; padding: 0 var(--a3); font: 600 15px/20px var(--schrift); border-radius: var(--r-rund); }
+.rundknopf { width: 44px; height: 44px; border: 0; border-radius: var(--r-rund); background: var(--ebene3); display: grid; place-items: center; color: var(--text); }
+.reihe { display: flex; flex-wrap: wrap; gap: var(--a2); align-items: center; }
+.segmente { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: 10px; background: var(--ebene3); position: relative; }
+.segmente button { position: relative; z-index: 1; min-height: 32px; border: 0; background: none; font: 600 13px/18px var(--schrift); color: var(--text); }
+.segmente .schieber { position: absolute; z-index: 0; top: 2px; bottom: 2px; left: 2px; border-radius: 8px; background: var(--ebene1); box-shadow: 0 2px 6px rgb(0 0 0 / .2); transition: transform .3s var(--feder); }
+@media (prefers-color-scheme: dark) { .segmente .schieber { background: #4a5450; } } :root[data-thema=dunkel] .segmente .schieber { background: #4a5450; } :root[data-thema=hell] .segmente .schieber { background: #fff; }
+.chip { min-height: 36px; padding: 0 var(--a3); border-radius: var(--r-rund); border: 0; background: var(--ebene3); font: 600 15px/20px var(--schrift); } .chip[aria-pressed=true] { background: var(--text); color: var(--bg); }
+.stepper { display: inline-flex; align-items: center; background: var(--ebene3); border-radius: var(--r2); } .stepper button { width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; } .stepper b { min-width: 3ch; text-align: center; font: var(--t-headline); font-variant-numeric: tabular-nums; }
+
+/* ---------- Makro-Ringe ---------- */
+.ringe { display: grid; grid-template-columns: 200px 1fr; gap: var(--a5); align-items: center; }
+.ringbox { position: relative; width: 200px; height: 200px; }
+.ringbox svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ringbox circle { fill: none; stroke-width: 14; stroke-linecap: round; }
+.ringbox .spur { stroke: var(--ebene3); }
+.ringbox .wert { transition: stroke-dasharray .9s var(--kurve); }
+.ringmitte { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ringmitte b { font: 700 30px/1 var(--schrift-rund); font-variant-numeric: tabular-nums; letter-spacing: -.02em; } .ringmitte span { font: var(--t-footnote); color: var(--text2); margin-top: 2px; }
+.legende { display: grid; gap: var(--a3); }
+.legende div { display: grid; grid-template-columns: 12px 1fr auto; gap: 2px var(--a2); align-items: baseline; }
+.legende i { width: 12px; height: 12px; border-radius: 50%; align-self: center; } .legende b { font: var(--t-headline); font-variant-numeric: tabular-nums; } .legende span { font: var(--t-sub); } .legende small { grid-column: 2 / -1; font: var(--t-footnote); color: var(--text2); font-variant-numeric: tabular-nums; }
+@media (max-width: 400px) { .ringe { grid-template-columns: 1fr; justify-items: center; } .legende { width: 100%; } }
+.balken { height: 8px; border-radius: 4px; background: var(--ebene3); overflow: hidden; display: flex; gap: 2px; } .balken i { height: 100%; transform-origin: left; transition: transform .9s var(--kurve); }
+
+/* ---------- Tab-Leiste ---------- */
+.tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; padding: 0 max(0px, calc((100% - 620px) / 2)) var(--unten); background: var(--kopf-glas); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); border-top: .5px solid var(--trenner); }
+.tabs a { flex: 1; height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--text3); text-decoration: none; font: 500 10px/12px var(--schrift); }
+.tabs a svg { width: 24px; height: 24px; } .tabs a[aria-current] { color: var(--akzent); }
+
+/* ---------- Bottom Sheet ---------- */
+dialog.sheet { position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 560px; max-height: calc(100dvh - env(safe-area-inset-top) - 12px); padding: 0; border: 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0; background: var(--ebene1); color: var(--text); box-shadow: var(--schatten2); overflow: auto; overscroll-behavior: contain; }
+dialog.sheet[open] { animation: hochfahren .5s var(--feder); } dialog.sheet.weg { transform: translateY(105%); transition: transform .25s ease-in; }
+dialog.sheet::backdrop { background: rgb(0 0 0 / .45); animation: einblenden .3s; }
+@keyframes hochfahren { from { transform: translateY(100%); } } @keyframes einblenden { from { opacity: 0; } }
+.griff { position: sticky; top: 0; z-index: 1; display: grid; justify-items: center; padding: var(--a2) 0 var(--a1); background: var(--ebene1); touch-action: none; cursor: grab; } .griff::before { content: ''; width: 36px; height: 5px; border-radius: 3px; background: var(--text3); opacity: .6; }
+.sheetkopf { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--a2) var(--a2) var(--a5); } .sheetinhalt { padding: 0 var(--a5) calc(var(--a6) + var(--unten)); display: grid; gap: var(--a4); }
+
+/* ---------- Toast ---------- */
+.toast { position: fixed; z-index: 30; left: 50%; bottom: calc(var(--nav) + var(--unten) + var(--a3)); transform: translateX(-50%); display: flex; align-items: center; gap: var(--a2); width: max-content; max-width: calc(100% - 2 * var(--rand-seite)); padding: var(--a1) var(--a1) var(--a1) var(--a4); min-height: 48px; border-radius: var(--r2); background: var(--ebene3); box-shadow: var(--schatten2); font: var(--t-sub); color: var(--text); animation: toastrein .35s var(--feder); }
+.toast button { min-height: 40px; padding: 0 var(--a3); border: 0; border-radius: var(--r1); background: none; color: var(--akzent); font: var(--t-headline); }
+@keyframes toastrein { from { opacity: 0; transform: translate(-50%, 16px); } }
+
+/* ---------- Leere Zustände und Skelette ---------- */
+.leer { display: grid; justify-items: center; gap: var(--a2); padding: var(--a8) var(--a4); text-align: center; } .leer .gross { font-size: 64px; line-height: 1; margin-bottom: var(--a2); } .leer p { color: var(--text2); max-width: 30ch; } .leer .knopf { margin-top: var(--a3); }
+.skelett { display: grid; gap: var(--a3); } .skelett div { display: flex; gap: var(--a3); align-items: center; } .skelett i, .skelett b { display: block; border-radius: var(--r1); background: var(--ebene3); position: relative; overflow: hidden; }
+.skelett i { width: 44px; height: 54px; } .skelett span { flex: 1; display: grid; gap: var(--a2); } .skelett b { height: 12px; } .skelett b:nth-child(1) { width: 70%; } .skelett b:nth-child(2) { width: 45%; }
+.skelett i::after, .skelett b::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .08), transparent); transform: translateX(-100%); animation: schimmer 1.3s infinite; }
+@keyframes schimmer { to { transform: translateX(100%); } }
+.ikonen { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: var(--a2); } .ikonen div { display: grid; justify-items: center; gap: var(--a1); padding: var(--a2) 0; font: var(--t-caption); color: var(--text2); text-align: center; overflow-wrap: anywhere; } .ikonen svg { color: var(--text); }
+.thema { position: absolute; right: var(--a2); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><!-- Lucide 1.94.0, ISC-Lizenz --><defs><symbol id="i-beef" viewBox="0 0 24 24"><path d="M16.4 13.7A6.5 6.5 0 1 0 6.28 6.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3" /><path d="m18.5 6 1.754 3.5a6.48 6.48 0 0 1-1.854 8.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5" /><circle cx="12.5" cy="8.5" r="2.5" /></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></symbol><symbol id="i-calendar-plus" viewBox="0 0 24 24"><path d="M16 18h6" /><path d="M16 2v3" /><path d="M19 15v6" /><path d="M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3" /><path d="M3 9h18" /><path d="M8 2v3" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol><symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol><symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></symbol><symbol id="i-grip-vertical" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol><symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></symbol><symbol id="i-layout-template" viewBox="0 0 24 24"><rect width="18" height="7" x="3" y="3" rx="1" /><rect width="9" height="7" x="3" y="14" rx="1" /><rect width="5" height="7" x="16" y="14" rx="1" /></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol><symbol id="i-scan-barcode" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M8 7v10" /><path d="M12 7v10" /><path d="M17 7v10" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol><symbol id="i-shopping-cart" viewBox="0 0 24 24"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /><circle cx="18" cy="20" r="2" /><circle cx="8" cy="20" r="2" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol><symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></symbol><symbol id="i-wheat" viewBox="0 0 24 24"><path d="M2 22 16 8" /><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94" /><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94" /><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94" /><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4" /><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0" /><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0" /><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol></defs></svg>
+<div class="seite">
+  <div class="kopfleiste"><span class="klein">Design-System</span><div class="rechts"><button class="rundknopf tippbar" id="thema" aria-label="Darstellung wechseln" style="background:none"><svg class="i"><use href="#i-sun"/></svg></button></div></div>
+  <div><h1 class="grosstitel">Design-System</h1><p class="t-sub">Vorschau für den Einkaufsplaner. Folgt deiner Systemeinstellung; die Sonne oben rechts wechselt zum Ausprobieren zwischen Auto, Hell und Dunkel. <b id="themaname">Auto</b></p></div>
+
+  <section class="abschnitt"><h2>Makro-Ringe (Heute)</h2>
+    <div class="karte"><div class="ringe"><div class="ringbox"><svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="spur" cx="100" cy="100" r="90"/><circle class="wert" data-m="protein" cx="100" cy="100" r="90" stroke="var(--protein)"/>
+      <circle class="spur" cx="100" cy="100" r="72"/><circle class="wert" data-m="kh" cx="100" cy="100" r="72" stroke="var(--kh)"/>
+      <circle class="spur" cx="100" cy="100" r="54"/><circle class="wert" data-m="fett" cx="100" cy="100" r="54" stroke="var(--fett)"/></svg>
+      <div class="ringmitte"><b data-zahl="kcal">0</b><span>kcal heute</span></div></div>
+      <div class="legende" id="legende"></div></div>
+      <div class="reihe" style="margin-top:var(--a4)"><button class="knopf neutral klein tippbar" id="andere">Anderer Tag</button><span class="t-footnote">Ringe zeigen den Anteil an den Kalorien, kein Ziel.</span></div></div>
+    <div class="karte" style="display:grid;gap:var(--a2)"><div class="t-headline">Kompakt als Balken</div><div class="balken" id="balken"><i style="background:var(--protein)"></i><i style="background:var(--kh)"></i><i style="background:var(--fett)"></i></div><div class="reihe t-footnote" id="balkentext"></div></div>
+  </section>
+
+  <section class="abschnitt"><h2>Ebenen</h2>
+    <div class="ebenen"><div style="background:var(--bg);box-shadow:inset 0 0 0 .5px var(--rand)">Hintergrund</div><div style="background:var(--ebene1);box-shadow:var(--schatten1)">Karte</div><div style="background:var(--ebene2);box-shadow:var(--schatten2)">Erhöht</div><div style="background:var(--ebene3)">Füllung</div></div>
+  </section>
+
+  <section class="abschnitt"><h2>Farben</h2>
+    <div class="farben" id="farben"></div>
+  </section>
+
+  <section class="abschnitt"><h2>Schrift</h2>
+    <div class="karte" style="display:grid;gap:var(--a2)">
+      <div class="t-large">Large Title 34</div><div class="t-title1">Title 1 · 28</div><div class="t-title2">Title 2 · 22</div><div class="t-title3">Title 3 · 20</div>
+      <div class="t-headline">Headline · 17 halbfett</div><div class="t-body">Body · 17 – Haferflocken mit Skyr und Beeren</div><div class="t-callout">Callout · 16</div><div class="t-sub">Subheadline · 15</div><div class="t-footnote">Footnote · 13</div><div class="t-caption">Caption · 12</div>
+      <div class="t-body num" style="display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 var(--a4)"><span>Feste Ziffernbreite</span><b style="text-align:right">1.111 kcal</b><span></span><b style="text-align:right">888 kcal</b></div>
+    </div>
+  </section>
+
+  <section class="abschnitt"><h2>Liste</h2>
+    <div class="gruppe">
+      <button class="zeile tippbar"><span class="symbol" style="background:#ff9f0a"><svg class="i"><use href="#i-utensils"/></svg></span><span class="mitte">Mahlzeiten<small>12 gespeichert</small></span><svg class="i"><use href="#i-chevron-right"/></svg></button>
+      <button class="zeile tippbar"><span class="symbol" style="background:#5e5ce6"><svg class="i"><use href="#i-layout-template"/></svg></span><span class="mitte">Vorlagen</span><span class="wert num">3</span><svg class="i"><use href="#i-chevron-right"/></svg></button>
+      <button class="zeile tippbar"><span class="symbol" style="background:#8e8e93"><svg class="i"><use href="#i-sliders-horizontal"/></svg></span><span class="mitte">Einstellungen</span><svg class="i"><use href="#i-chevron-right"/></svg></button>
+    </div>
+  </section>
+
+  <section class="abschnitt"><h2>Knöpfe und Bedienelemente</h2>
+    <div class="karte" style="display:grid;gap:var(--a3)">
+      <button class="knopf haupt tippbar"><svg class="i"><use href="#i-plus"/></svg>Hinzufügen</button>
+      <div class="reihe"><button class="knopf zweit tippbar">Zweitrangig</button><button class="knopf neutral tippbar">Neutral</button><button class="knopf gefahr tippbar"><svg class="i"><use href="#i-trash-2"/></svg>Löschen</button><button class="knopf schlicht tippbar">Textknopf</button></div>
+      <div class="reihe"><button class="rundknopf tippbar" aria-label="Suchen"><svg class="i"><use href="#i-search"/></svg></button><button class="rundknopf tippbar" aria-label="Scannen"><svg class="i"><use href="#i-scan-barcode"/></svg></button><div class="stepper"><button class="tippbar" data-s="-1" aria-label="Weniger"><svg class="i"><use href="#i-minus"/></svg></button><b class="zahl" id="stepwert">2</b><button class="tippbar" data-s="1" aria-label="Mehr"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+      <div class="segmente" id="seg"><span class="schieber"></span><button>Tag</button><button>Woche</button><button>Monat</button></div>
+      <div class="reihe"><button class="chip tippbar" aria-pressed="true">Alle</button><button class="chip tippbar" aria-pressed="false">Lebensmittel</button><button class="chip tippbar" aria-pressed="false">Getränke</button></div>
+      <button class="knopf neutral tippbar" id="sheetauf">Bottom Sheet öffnen</button><button class="knopf neutral tippbar" id="toastauf">Toast mit Rückgängig</button>
+    </div>
+  </section>
+
+  <section class="abschnitt"><h2>Leerer Zustand</h2>
+    <div class="karte leer"><div class="gross">🍽️</div><h3 class="t-title3">Noch keine Mahlzeit</h3><p class="t-callout">Stell aus deinen Lebensmitteln eine Mahlzeit zusammen, die du immer wieder planen kannst.</p><button class="knopf haupt tippbar"><svg class="i"><use href="#i-plus"/></svg>Erste Mahlzeit</button></div>
+  </section>
+
+  <section class="abschnitt"><h2>Laden (Open Food Facts)</h2>
+    <div class="karte skelett" aria-label="Lädt"><div><i></i><span><b></b><b></b></span></div><div><i></i><span><b></b><b></b></span></div><div><i></i><span><b></b><b></b></span></div></div>
+  </section>
+
+  <section class="abschnitt"><h2>Icons (Lucide)</h2><div class="karte ikonen" id="ikonen"></div></section>
+</div>
+
+<nav class="tabs" aria-label="Hauptnavigation">
+  <a href="#" aria-current="page"><svg class="i"><use href="#i-sun"/></svg>Heute</a><a href="#"><svg class="i"><use href="#i-calendar-days"/></svg>Kalender</a><a href="#"><svg class="i"><use href="#i-shopping-cart"/></svg>Einkauf</a><a href="#"><svg class="i"><use href="#i-package"/></svg>Artikel</a><a href="#"><svg class="i"><use href="#i-ellipsis"/></svg>Mehr</a>
+</nav>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s), ruhig = matchMedia('(prefers-reduced-motion: reduce)');
+const fmt = (n) => Math.round(n).toLocaleString('de-DE');
+/** Zahl weich hoch- oder runterzählen */
+function zaehlen(el, ziel) {
+  const von = Number(el.dataset.wert || 0); el.dataset.wert = ziel;
+  if (ruhig.matches) { el.textContent = fmt(ziel); return; }
+  const t0 = performance.now(), d = 700;
+  const schritt = (t) => { const p = Math.min(1, (t - t0) / d), e = 1 - (1 - p) ** 3; el.textContent = fmt(von + (ziel - von) * e); if (p < 1) requestAnimationFrame(schritt); };
+  requestAnimationFrame(schritt);
+}
+const TAGE = [{ protein: 142, kh: 188, fett: 61 }, { protein: 95, kh: 260, fett: 48 }, { protein: 170, kh: 120, fett: 85 }];
+let tag = 0;
+function zeigen() {
+  const m = TAGE[tag], k = { protein: m.protein * 4, kh: m.kh * 4, fett: m.fett * 9 }, kcal = k.protein + k.kh + k.fett;
+  zaehlen($('[data-zahl=kcal]'), kcal);
+  for (const c of document.querySelectorAll('circle.wert')) { const u = 2 * Math.PI * c.r.baseVal.value, a = k[c.dataset.m] / kcal; c.style.strokeDasharray = `${Math.max(.001, a * u - 1)} ${u}`; }
+  const namen = { protein: 'Eiweiß', kh: 'Kohlenhydrate', fett: 'Fett' };
+  $('#legende').innerHTML = Object.keys(k).map((x) => `<div><i style="background:var(--${x})"></i><span>${namen[x]}</span><b><span data-z="${x}">${fmt(m[x])}</span> g</b><small>${Math.round(k[x] / kcal * 100)} % der Kalorien · ${fmt(k[x])} kcal</small></div>`).join('');
+  const b = [...$('#balken').children]; let x = 0;
+  Object.keys(k).forEach((n, i) => { b[i].style.width = `${k[n] / kcal * 100}%`; b[i].style.transform = 'scaleX(1)'; });
+  $('#balkentext').innerHTML = Object.keys(k).map((n) => `<span><b style="color:var(--text)">${Math.round(k[n] / kcal * 100)} %</b> ${namen[n]}</span>`).join('');
+}
+for (const c of document.querySelectorAll('circle.wert')) c.style.strokeDasharray = `0.001 999`;
+requestAnimationFrame(() => requestAnimationFrame(zeigen));
+$('#andere').onclick = () => { tag = (tag + 1) % TAGE.length; zeigen(); };
+
+const FARBEN = [['bg', 'Hintergrund'], ['ebene1', 'Karte'], ['ebene3', 'Füllung'], ['text', 'Text'], ['text2', 'Text 2'], ['text3', 'Text 3'], ['akzent', 'Akzent'], ['gefahr', 'Gefahr'], ['warnung', 'Hinweis'], ['kcal', 'Kalorien'], ['protein', 'Eiweiß'], ['kh', 'Kohlenhydrate'], ['fett', 'Fett']];
+const farbenMalen = () => { $('#farben').innerHTML = FARBEN.map(([v, n]) => `<div class="farbe"><i style="background:var(--${v})"></i><b>${n}</b><span>${getComputedStyle(document.documentElement).getPropertyValue('--' + v).trim()}</span></div>`).join(''); };
+farbenMalen();
+$('#ikonen').innerHTML = [...document.querySelectorAll('symbol')].map((s) => `<div><svg class="i"><use href="#${s.id}"/></svg>${s.id.slice(2)}</div>`).join('');
+
+const themen = ['auto', 'hell', 'dunkel'], namenT = { auto: 'Auto', hell: 'Hell', dunkel: 'Dunkel' };
+$('#thema').onclick = () => { const n = themen[(themen.indexOf(document.documentElement.dataset.thema || 'auto') + 1) % 3]; if (n === 'auto') delete document.documentElement.dataset.thema; else document.documentElement.dataset.thema = n; $('#themaname').textContent = namenT[n]; farbenMalen(); };
+
+addEventListener('scroll', () => document.body.classList.toggle('gescrollt', scrollY > 40), { passive: true });
+document.querySelectorAll('.stepper button').forEach((b) => b.onclick = () => { const w = $('#stepwert'); w.textContent = Math.max(0, Number(w.textContent) + Number(b.dataset.s)); });
+const seg = $('#seg'), segKnoepfe = [...seg.querySelectorAll('button')], schieber = $('.schieber', seg);
+const segSetzen = (i) => { schieber.style.width = `calc((100% - 4px) / ${segKnoepfe.length})`; schieber.style.transform = `translateX(${i * 100}%)`; segKnoepfe.forEach((b, j) => b.setAttribute('aria-pressed', i === j)); };
+segKnoepfe.forEach((b, i) => b.onclick = () => segSetzen(i)); segSetzen(0);
+document.querySelectorAll('.chip').forEach((c) => c.onclick = () => document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === c)));
+
+/** Bottom Sheet: Griff oben, nach unten wischen schließt */
+function sheet(titel, html) {
+  const d = document.createElement('dialog'); d.className = 'sheet';
+  d.innerHTML = `<div class="griff"></div><div class="sheetkopf"><h2 class="t-title3">${titel}</h2><button class="rundknopf tippbar" aria-label="Schließen" data-zu><svg class="i"><use href="#i-x"/></svg></button></div><div class="sheetinhalt">${html}</div>`;
+  document.body.append(d); d.showModal();
+  const zu = () => { if (ruhig.matches) { d.close(); d.remove(); return; } d.classList.add('weg'); d.style.transform = ''; setTimeout(() => { d.close(); d.remove(); }, 250); };
+  d.addEventListener('cancel', (e) => { e.preventDefault(); zu(); });
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-zu]')) zu(); });
+  let start = null;
+  $('.griff', d).addEventListener('pointerdown', (e) => { start = { y: e.clientY, t: performance.now() }; e.target.setPointerCapture(e.pointerId); d.style.transition = 'none'; });
+  $('.griff', d).addEventListener('pointermove', (e) => { if (!start) return; const dy = Math.max(0, e.clientY - start.y); d.style.transform = `translateY(${dy}px)`; });
+  $('.griff', d).addEventListener('pointerup', (e) => { if (!start) return; const dy = e.clientY - start.y, v = dy / (performance.now() - start.t); start = null; d.style.transition = ''; if (dy > 120 || v > .6) zu(); else { d.style.transition = 'transform .4s var(--feder)'; d.style.transform = ''; } });
+}
+$('#sheetauf').onclick = () => sheet('Menge ändern', '<p class="t-sub">Zieh am Griff nach unten oder tippe daneben, um zu schließen.</p><div class="reihe"><div class="stepper"><button class="tippbar" aria-label="Weniger"><svg class="i"><use href="#i-minus"/></svg></button><b>150</b><button class="tippbar" aria-label="Mehr"><svg class="i"><use href="#i-plus"/></svg></button></div><span class="t-body">g Haferflocken</span></div><button class="knopf haupt tippbar" data-zu>Fertig</button>');
+$('#toastauf').onclick = () => { $('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.innerHTML = '<svg class="i" style="color:var(--akzent)"><use href="#i-circle-check"/></svg><span>Milch im Wagen</span><button>Rückgängig</button>'; document.body.append(t); $('button', t).onclick = () => t.remove(); setTimeout(() => t.remove(), 5000); };
+</script>
+</body>
+</html>
