@@ -39,9 +39,11 @@ abort 'Du bist noch nicht bei GitHub angemeldet. Bitte zuerst: gh auth login' un
 ich = gh('user')
 konto = ich['login']
 basis = "repos/#{konto}/#{REPO}"
+neu = false
 unless gh(basis, 'GET', nil, true)
   gh('user/repos', 'POST', { name: REPO, description: 'Einkaufsplaner als Web-App', private: false, auto_init: true, homepage: "https://#{konto}.github.io/#{REPO}/" })
   puts "Repository #{konto}/#{REPO} angelegt"
+  neu = true # GitHubs Start-Version trägt die E-Mail-Adresse des Kontos; sie wird gleich ersetzt
   sleep 3
 end
 
@@ -57,8 +59,8 @@ if baum == baum_alt
   puts 'Auf GitHub ist schon alles aktuell.'
 else
   wer = { name: konto, email: "#{ich['id']}+#{konto}@users.noreply.github.com" } # so wird die echte E-Mail-Adresse nicht öffentlich
-  commit = gh("#{basis}/git/commits", 'POST', { message: ARGV[0] || "Version #{version}", tree: baum, parents: [kopf], author: wer, committer: wer })['sha']
-  gh("#{basis}/git/refs/heads/#{zweig}", 'PATCH', { sha: commit })
+  commit = gh("#{basis}/git/commits", 'POST', { message: ARGV[0] || "Version #{version}", tree: baum, parents: neu ? [] : [kopf], author: wer, committer: wer })['sha']
+  gh("#{basis}/git/refs/heads/#{zweig}", 'PATCH', { sha: commit, force: neu })
   puts "#{DATEIEN.size} Dateien hochgeladen"
 end
 gh("#{basis}/pages", 'POST', { source: { branch: zweig, path: '/' } }) unless gh("#{basis}/pages", 'GET', nil, true)
