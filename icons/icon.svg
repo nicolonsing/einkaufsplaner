@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Vorlage für alle App-Icons. Nach Änderungen: ruby werkzeug/icons.rb
+       Das Motiv muss im Kreis mit Radius 410 um die Mitte bleiben, sonst schneidet Android es an. -->
+  <defs>
+    <linearGradient id="grund" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26312d"/><stop offset="1" stop-color="#0f1312"/></linearGradient>
+    <linearGradient id="blatt" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2fae66"/><stop offset="1" stop-color="#7be8a6"/></linearGradient>
+  </defs>
+  <rect id="flaeche" width="1024" height="1024" fill="url(#grund)"/>
+  <path d="M500 500C470 330 580 226 762 222C778 396 680 506 500 500Z" fill="url(#blatt)"/>
+  <path d="M500 500C560 420 610 370 668 322" fill="none" stroke="#17412a" stroke-width="20" stroke-linecap="round"/>
+  <g fill="none" stroke="#f0f4f2" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M216 350H300L372 664H706L764 512H338"/>
+  </g>
+  <circle cx="424" cy="772" r="46" fill="#f0f4f2"/><circle cx="654" cy="772" r="46" fill="#f0f4f2"/>
+</svg>
