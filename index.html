@@ -1074,7 +1074,7 @@ const ansichten = {
     return `<div class="seitenkopf"><h1>Einstellungen</h1></div><div class="stapel" style="max-width:680px">
       <section class="karte"><h2>Körpergewicht</h2><label class="feld"><span>Gewicht in kg, für „Eiweiß pro kg“ in den Vorlagen</span><input class="eingabe" inputmode="decimal" autocomplete="off" data-i="gewicht" placeholder="z. B. 80,5" value="${feldwert(d.einstellungen.koerpergewicht)}"></label><p class="fehler" id="gewicht-fehler" style="margin-top:6px"></p></section>
       <section class="karte stapel"><h2 style="margin:0">Backup</h2><p class="leise">Deine Daten liegen nur in diesem Browser: ${anzahl(d.lebensmittel.length, 'Artikel', 'Artikel')}, ${anzahl(d.mahlzeiten.length, 'Mahlzeit', 'Mahlzeiten')}, ${anzahl(d.plaene.length, 'Vorlage', 'Vorlagen')}, ${anzahl(Object.keys(d.kalender).length, 'Kalendertag', 'Kalendertage')}. Exportiere sie regelmäßig oder zum Umzug auf ein anderes Gerät.</p><div class="reihe"><button class="btn haupt" data-a="exportieren">Daten exportieren</button><button class="btn" data-a="importieren">Daten importieren</button></div><input type="file" accept=".json,application/json" data-c="importDatei" hidden></section>
-      <section class="karte stapel"><h2 style="margin:0">Datenquellen</h2><p>Quelle: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut</p><p class="leise">Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, DOI <a href="https://doi.org/10.25826/Data20251217-134202-0" target="_blank" rel="noopener">10.25826/Data20251217-134202-0</a>. Werte gerundet, Auswahl der Nährstoffe gekürzt.</p><p class="leise">Markenprodukte: <a href="https://de.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (Open Database License)</p></section>
+      <section class="karte stapel"><h2 style="margin:0">Datenquellen</h2><p>Quelle: Bundeslebensmittelschlüssel 4.0, Max Rubner-Institut</p><p class="leise">Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, DOI <a href="https://doi.org/10.25826/Data20251217-134202-0" target="_blank" rel="noopener">10.25826/Data20251217-134202-0</a>. Werte gerundet, Auswahl der Nährstoffe gekürzt.</p><p class="leise">Markenprodukte: <a href="https://de.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (Open Database License)</p><p class="leise" id="app-version">App-Version: …</p></section>
       <section class="karte stapel"><h2 style="margin:0">Alle Daten löschen</h2><p class="leise">Entfernt Artikel, Mahlzeiten, Vorlagen, Kalender, Einkaufslisten, Vorrat und Einstellungen aus diesem Browser.</p><div><button class="btn gefahr" data-a="allesLoeschen">Alle Daten löschen</button></div></section></div>`;
   },
 };
@@ -1342,6 +1342,10 @@ function zeichnen() {
   if (seite === 'einkauf') ekZeigen({ bewegt: false });
   document.body.dataset.seite = seite;
   if (seite === 'lebensmittel') { meineListe(); blsListe(); offListe(); }
+  if (seite === 'einstellungen') (window.caches ? caches.keys() : Promise.resolve([])).then((k) => {
+    const v = k.find((x) => x.startsWith('einkaufsplaner-'));
+    if ($('#app-version')) $('#app-version').textContent = `App-Version: ${v ? v.slice(15) : 'ohne Offline-Speicher'}`;
+  }).catch(() => {});
   if (neu) { $('#rolle').scrollTop = 0; $('#inhalt').focus({ preventScroll: true }); }
 }
 const gehe = (hash) => { if (location.hash === hash) zeichnen(); else location.hash = hash; };
@@ -2836,7 +2840,11 @@ const aktionen = {
   offNehmen: (el) => offUebernehmen(Cache.produkte.get(el.dataset.code), () => { meineListe(); offListe(); }),
   startdaten() { Speicher.daten.lebensmittel = startLebensmittel(); Speicher.sichern('lebensmittel'); zeichnen(); },
 
-  neuLaden() { $('#neu').hidden = true; pwa.reg?.waiting ? pwa.reg.waiting.postMessage('uebernehmen') : location.reload(); },
+  neuLaden() { // iOS meldet den Wechsel nicht immer, deshalb spätestens nach 1,5 s selbst neu laden
+    $('#neu').hidden = true;
+    pwa.reg?.waiting?.postMessage('uebernehmen');
+    setTimeout(() => location.reload(), pwa.reg?.waiting ? 1500 : 0);
+  },
   neuSpaeter() { $('#neu').hidden = true; },
   async exportieren() {
     const inhalt = JSON.stringify({ app: 'einkaufsplaner', version: 9, exportiertAm: jetzt(), daten: Speicher.daten }, null, 2);
