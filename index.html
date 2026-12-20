@@ -23,7 +23,7 @@
   --gut: #43cf7c; --gelb: #ffd84d; --rot: #f7685f;
   --protein: #338ced; --kh: #e24d8b; --fett: #d28e05; /* auf Farbfehlsichtigkeit geprüft */
   --radius: 18px;
-  --nav: 64px;
+  --nav: 56px;
   --unten: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; }
@@ -37,7 +37,7 @@ body {
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
 #rolle { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-bottom: 24px; }
-body.mit-entwurf #rolle { padding-bottom: 190px; }
+#leiste, #entwurf { flex: none; position: relative; z-index: 15; } /* zwischen Inhalt und Navigation, verdecken also nichts */
 button, summary, nav a, .btn, .kachel, .mini, .wegzeile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 a, button, summary, label, input, select { touch-action: manipulation; }
 h1, h2, h3, p { margin: 0; }
@@ -54,18 +54,19 @@ button { cursor: pointer; touch-action: manipulation; }
 svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* Grundgerüst */
-header.kopf { display: flex; align-items: center; gap: 12px; padding: 10px 16px 4px; }
-.marke { margin-right: auto; font-weight: 650; color: var(--text2); }
+header.kopf { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 8px 4px 8px 16px; max-width: 1120px; margin: 0 auto; }
+#kopftitel { flex: 1; min-width: 0; } #kopftitel .seitenkopf { margin: 0; flex-wrap: nowrap; } #kopftitel h1 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #kopftitel .btn { flex: none; }
+.kopf .zurueck + #kopftitel:empty { display: none; } #einstellungen-knopf[hidden] { display: none; }
 main { max-width: 1120px; margin: 0 auto; padding: 4px 16px 16px; }
 main:focus, .dkopf h2:focus { outline: none; }
 nav.haupt { padding-inline: max(0px, calc((100% - 620px) / 2)); position: relative; flex: none; z-index: 20; display: flex; background: var(--flaeche); border-top: 1px solid var(--linie); padding-bottom: var(--unten); }
-nav.haupt a { flex: 1; min-height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text2); text-decoration: none; font-size: .78rem; font-weight: 550; }
+nav.haupt a { flex: 1; height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--text2); text-decoration: none; font-size: .78rem; font-weight: 550; }
 nav.haupt a[aria-current] { color: var(--text); }
-nav.haupt a span { padding: 2px 18px; border-radius: 99px; display: flex; }
+nav.haupt a span { padding: 2px 16px; border-radius: 99px; display: flex; } nav.haupt svg.i { width: 22px; height: 22px; }
 nav.haupt a[aria-current] span { background: var(--linie); }
 
 .seitenkopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 16px; }
-.kopf .zurueck { padding: 8px 16px 8px 8px; gap: 4px; }
+.kopf .zurueck { padding: 8px 16px 8px 8px; gap: 4px; margin-right: auto; }
 .kopf .zurueck[hidden] { display: none; }
 .reihe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
@@ -237,7 +238,7 @@ dialog .umschalter { grid-template-columns: 1fr 1fr; margin: 0; }
 .nurleser { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
 :root { --k0: #7bd67f; --k1: #74bcff; --k2: #ff8f85; --k3: #f2b866; --k4: #e5d06c; --k5: #7be0ea; --k6: #97a9ff; --k7: #c5a8ff; --k8: #ffa3d1; --k9: #b6c2bd; }
-body[data-seite=einkauf] #rolle { padding-bottom: 108px; } body[data-seite=einkauf] #toast { bottom: calc(var(--nav) + var(--unten) + 92px); }
+body[data-seite=einkauf] #toast, body[data-seite=einkauf] .undo { bottom: calc(var(--nav) + var(--unten) + 84px); }
 .ekkopf { position: sticky; top: 0; z-index: 16; margin: 0 -16px; padding: 6px 16px 10px; background: linear-gradient(var(--bg) 88%, transparent); }
 .listen { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 10px; overscroll-behavior-x: contain; } .listen::-webkit-scrollbar { display: none; }
 .listentab { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: transparent; color: var(--text2); font-weight: 650; -webkit-touch-callout: none; user-select: none; }
@@ -254,16 +255,18 @@ body[data-seite=einkauf] #rolle { padding-bottom: 108px; } body[data-seite=einka
 #ek-info { position: absolute; left: 50%; top: calc(100% - 2px); width: max-content; max-width: calc(100% - 32px); padding: 9px 16px; border-radius: 99px; background: var(--knopf); color: var(--knopf-text); font-size: .92rem; box-shadow: 0 8px 24px rgb(0 0 0 / .4); transform: translate(-50%, -8px); opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; } #ek-info.da { opacity: 1; transform: translate(-50%, 0); } #ek-info .leise { color: #4b5652; }
 .ek { display: flex; flex-direction: column; gap: 14px; } .ek > * { min-width: 0; } .ek.istleer #ek-liste { order: -1; } .ek > div:empty { display: none; }
 .segmente { display: flex; gap: 2px; margin: 0 -6px; } .segmente button { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--text2); font-size: .88rem; font-weight: 600; white-space: nowrap; border-radius: 12px; } .segmente button[aria-pressed=true] { color: var(--text); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; } .segmente span { color: #1c1600; background: var(--gelb); border-radius: 99px; padding: 1px 7px; font-size: .75rem; }
-.streifen { display: flex; gap: 8px; overflow-x: auto; margin: 4px -16px 0; padding: 2px 16px 8px; scrollbar-width: none; overscroll-behavior-x: contain; } .streifen::-webkit-scrollbar { display: none; }
-.mini { flex: none; width: 88px; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 9px 6px; border: 1px solid color-mix(in srgb, var(--k) 26%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--k) 6%, var(--bg)); text-align: center; transition: transform .12s; } .mini:active { transform: scale(.94); }
-.mini .emoji { font-size: 28px; } .mini b { font-size: .8rem; font-weight: 600; line-height: 1.15; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; } .mini small { color: var(--text2); font-size: .75rem; }
+.streifen { display: flex; gap: 8px; overflow-x: auto; margin: 4px -16px 0; padding: 2px 16px 8px; scrollbar-width: none; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; } .streifen::-webkit-scrollbar { display: none; }
+.streifen > *, .listen > * { scroll-snap-align: start; } .streifen::after, .listen::after { content: ''; flex: 0 0 8px; } /* Safari lässt das rechte Padding sonst weg */
+.streifen, .listen { --ml: 0px; --mr: 0px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--ml), #000 calc(100% - var(--mr)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--ml), #000 calc(100% - var(--mr)), transparent); }
+.mini { flex: none; width: 88px; height: 88px; display: grid; grid-template-rows: 34px 1fr; justify-items: center; align-items: start; gap: 4px; padding: 10px 6px 8px; border: 1px solid color-mix(in srgb, var(--k) 26%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--k) 6%, var(--bg)); text-align: center; transition: transform .12s; } .mini:active { transform: scale(.94); }
+.mini .emoji { font-size: 28px; align-self: center; } .kleinraster .mini { height: 104px; grid-template-rows: 34px 1fr auto; } .mini small { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .mini b { font-size: .8rem; font-weight: 600; line-height: 1.15; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; hyphens: auto; } .mini small { color: var(--text2); font-size: .75rem; }
 .ekzeile { display: flex; align-items: center; justify-content: space-between; } .ekzeile .iconbtn { margin-right: -10px; }
 .ekgruppe h2 { display: flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 650; color: color-mix(in srgb, var(--k) 75%, var(--text)); margin: 14px 2px 9px; } .ekgruppe h2::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--k); } .ekgruppe:first-of-type h2 { margin-top: 2px; }
 .kachelraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
-.kachel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 126px; width: 100%; padding: 14px 8px 12px; border: 0; border-radius: 28px; text-align: center; background: linear-gradient(165deg, color-mix(in srgb, var(--k) 27%, var(--flaeche2)), color-mix(in srgb, var(--k) 9%, var(--flaeche))); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 8px 20px rgb(0 0 0 / .3); -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: transform .12s; }
-.kachel:active { transform: scale(.95); } .kachel .emoji { font-size: 42px; margin-bottom: 5px; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .35)); }
-.kachel b { font-weight: 650; font-size: .95rem; line-height: 1.18; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .kachel .m { font-size: .88rem; color: #d3dcd8; }
-.kachel .notiz { font-size: .77rem; line-height: 1.2; color: #d3dcd8; font-style: italic; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .kachel .vorrat { margin-top: 3px; font-size: .72rem; color: #d3dcd8; padding: 2px 8px; border-radius: 99px; background: rgb(0 0 0 / .28); }
+.kachel { position: relative; display: grid; grid-template-rows: 52px 2.36em minmax(0, 1fr) auto; justify-items: center; align-items: start; height: 150px; width: 100%; padding: 12px 8px 12px; border: 0; border-radius: 28px; text-align: center; background: linear-gradient(165deg, color-mix(in srgb, var(--k) 27%, var(--flaeche2)), color-mix(in srgb, var(--k) 9%, var(--flaeche))); box-shadow: inset 0 1px 0 rgb(255 255 255 / .1), 0 8px 20px rgb(0 0 0 / .3); -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; transition: transform .12s; }
+.kachel:active { transform: scale(.95); } .kachel .emoji { font-size: 42px; align-self: center; filter: drop-shadow(0 3px 5px rgb(0 0 0 / .35)); }
+.kachel b { font-weight: 650; font-size: .95rem; line-height: 1.18; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .kachel .m { font-size: .88rem; line-height: 1.3; color: #d3dcd8; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.kachel .zusatz { align-self: end; max-width: 100%; margin-bottom: 1px; font-size: .74rem; line-height: 1.3; color: #c8d2ce; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kachel .zusatz i { font-style: italic; }
 .regelbild { font-size: .82rem; } .kachel .regelbild { position: absolute; top: 9px; right: 11px; }
 .zeilen { display: grid; gap: 6px; } .wisch { position: relative; border-radius: 18px; overflow: hidden; touch-action: pan-y; background: var(--flaeche); } .wisch[data-richtung=r] { background: #1f7a45; } .wisch[data-richtung=l] { background: #a5342c; }
 .wl, .wr { position: absolute; inset: 0 auto 0 18px; display: none; align-items: center; gap: 6px; font-weight: 650; } .wr { inset: 0 18px 0 auto; } .wisch[data-richtung=r] .wl, .wisch[data-richtung=l] .wr { display: flex; }
@@ -271,8 +274,8 @@ body[data-seite=einkauf] #rolle { padding-bottom: 108px; } body[data-seite=einka
 i.kreis { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--k) 70%, var(--text2)); }
 .wagen { border-radius: 22px; background: var(--flaeche); } .wagen summary { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; cursor: pointer; list-style: none; } .wagen summary::-webkit-details-marker { display: none; } .wagen .korbbild { font-size: 22px; display: inline-block; } .wagen .zahl { color: var(--text2); } .wagen summary svg { margin-left: auto; color: var(--text2); transition: transform .15s; } .wagen[open] summary svg { transform: rotate(180deg); }
 .kleinraster { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; padding: 2px 12px 14px; } .kleinraster .mini { width: 100%; background: none; } .kleinraster .mini b { text-decoration: line-through; color: var(--text2); } .kleinraster .emoji { opacity: .65; }
-.ekfuss { position: fixed; z-index: 15; left: 0; right: 0; bottom: calc(var(--nav) + var(--unten)); display: flex; justify-content: center; gap: 10px; padding: 18px 16px 12px; background: linear-gradient(transparent, var(--bg) 45%); pointer-events: none; } .ekfuss > * { pointer-events: auto; box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
-.ekfuss .start { flex: 1; max-width: 340px; min-height: 58px; border-radius: 22px; font-size: 1.05rem; } .btn:disabled { opacity: .45; cursor: default; } .rund { width: 58px; height: 58px; flex: none; border: 1px solid var(--linie); border-radius: 22px; background: var(--flaeche2); display: grid; place-items: center; }
+.ekfuss { display: flex; justify-content: center; gap: 8px; padding: 8px 16px; background: var(--bg); } .ekfuss::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+.ekfuss .start { flex: 1; max-width: 480px; min-height: 58px; border-radius: 22px; font-size: 1.05rem; } .btn:disabled { opacity: .45; cursor: default; } .rund { width: 58px; height: 58px; flex: none; border: 1px solid var(--linie); border-radius: 22px; background: var(--flaeche2); display: grid; place-items: center; }
 .ekleer { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 8px 12px 14px; } .ekleer p { max-width: 34ch; } .szene { position: relative; width: 210px; height: 150px; display: grid; place-items: center; } .szene::before { content: ''; position: absolute; width: 136px; height: 136px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #33403b, var(--flaeche) 72%); box-shadow: 0 16px 40px rgb(0 0 0 / .4); }
 .szene span { position: relative; font-size: 68px; line-height: 1; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .4)); } .szene i { position: absolute; font-style: normal; font-size: 30px; animation: schweben 3.6s ease-in-out infinite alternate; } .szene i:nth-child(1) { left: 12px; top: 30px; } .szene i:nth-child(2) { right: 14px; top: 16px; animation-delay: -1s; } .szene i:nth-child(3) { right: 4px; bottom: 18px; animation-delay: -2s; } .szene i:nth-child(4) { left: 22px; bottom: 6px; animation-delay: -3s; }
 @keyframes schweben { from { transform: translateY(5px) rotate(-6deg); } to { transform: translateY(-7px) rotate(6deg); } }
@@ -282,7 +285,7 @@ i.kreis { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 2px
 dialog.modus { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border-radius: 0; background: var(--bg); } dialog.modus[open] { display: flex; flex-direction: column; overflow: hidden; } .modus .dkopf { background: none; padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 0 18px; } .modus .dinhalt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; padding: 0; }
 .fortschritt { padding: 2px 18px 14px; display: grid; gap: 8px; } .fortschritt b { font-size: 1.5rem; font-variant-numeric: tabular-nums; } .fortschritt .spur { height: 12px; border-radius: 99px; } .fortschritt i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #2fae66, #74e39f); transform-origin: left; transform: scaleX(0); transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 .modusliste { flex: 1; overflow-y: auto; padding: 4px 16px 24px; overscroll-behavior: contain; width: 100%; max-width: 1120px; margin: 0 auto; } .modusliste .ekleer { padding-top: 12vh; } .modusfuss { padding: 10px 16px calc(14px + var(--unten)); } .modusfuss .btn { max-width: 480px; margin: 0 auto; min-height: 58px; border-radius: 22px; }
-.modus .kachelraster { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; } .modus .kachel { min-height: 158px; border-radius: 32px; } .modus .kachel .emoji { font-size: 56px; } .modus .kachel b { font-size: 1.12rem; } .modus .kachel .m { font-size: 1.05rem; } .modus .kachel .notiz { font-size: .9rem; } .modus .kachel .vorrat { font-size: .8rem; } .modus .ekgruppe h2 { font-size: 1rem; } .modus .undo { bottom: calc(var(--unten) + 88px); }
+.modus .kachelraster { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; } .modus .kachel { height: 180px; grid-template-rows: 66px 2.36em minmax(0, 1fr) auto; padding: 14px 10px; border-radius: 32px; } .modus .kachel .emoji { font-size: 56px; } .modus .kachel b { font-size: 1.12rem; } .modus .kachel .m { font-size: 1.05rem; } .modus .kachel .zusatz { font-size: .86rem; } .modus .ekgruppe h2 { font-size: 1rem; } .modus .undo { bottom: calc(var(--unten) + 88px); }
 .jubel { position: fixed; inset: 0; z-index: 65; display: grid; place-items: center; background: rgb(10 14 13 / .82); animation: auf .2s; text-align: center; } .jubel > div { position: relative; display: grid; justify-items: center; gap: 8px; } .jubel .kreis { width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center; background: var(--gut); color: #07210f; animation: plopp .45s cubic-bezier(.2, 1.5, .4, 1); } .jubel .kreis svg { width: 64px; height: 64px; stroke-width: 2.6; } .jubel h2 { font-size: 1.7rem; margin-top: 10px; } .jubel p { color: var(--text2); }
 .jubel i { position: absolute; left: 50%; top: 56px; width: 11px; height: 11px; border-radius: 3px; background: var(--k); opacity: 0; animation: konfetti 1.1s cubic-bezier(.1, .8, .3, 1); } @keyframes konfetti { 0% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--d)); } } @keyframes plopp { from { transform: scale(0); } } @keyframes auf { from { opacity: 0; } }
 .mengenzeile { display: flex; gap: 10px; } .mengenzeile .stepper { flex: none; } .mengenzeile select { flex: 1; min-width: 0; } .vorratzeile { display: flex; align-items: center; gap: 8px; min-height: 52px; } .vorratzeile > span:not(.emoji) { flex: 1; min-width: 0; overflow-wrap: anywhere; } .vorratzeile small { display: block; } .vorratzeile .emoji { font-size: 24px; } .vorratzeile .iconbtn { font-size: 1.4rem; color: var(--text); background: var(--flaeche2); } .vorratzeile + .vorratzeile { border-top: 1px solid var(--linie); }
@@ -307,7 +310,7 @@ nav.haupt a { min-width: 0; }
 }
 .aktionen { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 14px; }
 
-.entwurf { position: fixed; z-index: 19; left: 0; right: 0; bottom: calc(var(--nav) + var(--unten)); background: var(--flaeche2); border-top: 1px solid var(--linie); padding: 12px 16px; box-shadow: 0 -12px 30px rgb(0 0 0 / .45); }
+.entwurf { background: var(--flaeche2); border-top: 1px solid var(--linie); padding: 12px 16px; box-shadow: 0 -12px 30px rgb(0 0 0 / .45); }
 .entwurf > div { max-width: 1088px; margin: 0 auto; display: grid; gap: 10px; }
 .entwurf .werte { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-variant-numeric: tabular-nums; }
 .entwurf .werte div { min-width: 0; font-size: .8rem; color: var(--text2); }
@@ -348,12 +351,13 @@ dialog .dfuss { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 <div id="rolle">
 <header class="kopf">
   <a class="btn klein zurueck" id="zurueck" href="#/plaene" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Zurück</a>
-  <span class="marke">Einkaufsplaner</span>
-  <a class="iconbtn" href="#/einstellungen" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></a>
+  <div id="kopftitel"></div>
+  <a class="iconbtn" id="einstellungen-knopf" href="#/einstellungen" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></a>
 </header>
 <main id="inhalt" tabindex="-1"></main>
 </div>
 <div id="entwurf"></div>
+<div id="leiste"></div>
 <nav class="haupt" aria-label="Hauptnavigation">
   <a href="#/lebensmittel" data-nav="lebensmittel"><span><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9M8 5.250l8 4.500"/></svg></span>Artikel</a>
   <a href="#/mahlzeiten" data-nav="mahlzeiten"><span><svg class="i" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7V4M12 7V3M16 7V4"/></svg></span>Mahlzeiten</a>
@@ -1322,8 +1326,12 @@ function zeichnen() {
   if (seite !== 'mahlzeit' && seite !== 'plan') ui.vonPlan = null;
   if (seite !== 'mahlzeit') ui.vonKalender = false;
   $('#inhalt').innerHTML = ansichten[seite](id);
-  const zurueck = $('#zurueck');
-  zurueck.hidden = seite === 'plaene';
+  // Haupt-Tabs: Titel und ihre Knöpfe stehen oben neben den Einstellungen; Unterseiten bekommen "Zurück"
+  const haupt = ['lebensmittel', 'mahlzeiten', 'plaene', 'kalender', 'einkauf'].includes(seite), titel = haupt && $('#inhalt .seitenkopf'), zurueck = $('#zurueck');
+  $('#kopftitel').replaceChildren(...(titel ? [titel] : []));
+  $('#leiste').innerHTML = seite === 'einkauf' ? EK_LEISTE : '';
+  $('#einstellungen-knopf').hidden = seite === 'einstellungen';
+  zurueck.hidden = haupt;
   zurueck.href = seite === 'einkauf' ? '#/kalender' : seite === 'mahlzeit' ? mahlzeitZurueck() : seite === 'einstellungen' ? ui.vorher : '#/plaene';
   if (seite !== 'einstellungen') ui.vorher = location.hash || '#/plaene';
   const bereich = { plan: 'plaene', mahlzeit: 'mahlzeiten' }[seite] || seite;
@@ -1814,18 +1822,27 @@ const BILD = {
 
 function einkaufHtml() {
   faelligeEintragen();
-  return `<h1 class="nurleser">Einkaufsliste</h1><div class="ekkopf"><div class="listen" id="ek-listen" role="group" aria-label="Listen"></div>
+  return `<div class="seitenkopf"><h1>Einkaufsliste</h1></div><div class="ekkopf"><div class="listen" id="ek-listen" role="group" aria-label="Listen"></div>
       <form class="ekfeld" id="ek-form" autocomplete="off">${icon.plus}<input id="ek-eingabe" type="text" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80" placeholder="Was brauchst du?" aria-label="Artikel hinzufügen, zum Beispiel 2 Milch" role="combobox" aria-expanded="false" aria-controls="ek-treffer" aria-autocomplete="list"><kbd aria-hidden="true">N</kbd><button class="ekok" aria-label="Hinzufügen" hidden>${BILD.haken}</button></form>
       <div id="ek-treffer" role="listbox" aria-label="Treffer" hidden></div><p id="ek-info" role="status"></p></div>
-    <div class="ek"><div id="ek-vor"></div><div id="ek-liste"></div><div id="ek-wagen"></div></div>
-    <div class="ekfuss"><button class="rund" data-a="ekNeu" aria-label="Artikel hinzufügen">${icon.plus}</button><button class="btn haupt start" data-a="ekStart">Einkaufen starten</button><button class="rund" data-a="ekMehr" aria-label="Mehr: Kalender, Laufweg, Vorrat, Teilen">${BILD.mehr}</button></div>`;
+    <div class="ek"><div id="ek-vor"></div><div id="ek-liste"></div><div id="ek-wagen"></div></div>`;
 }
+const EK_LEISTE = `<div class="ekfuss"><button class="btn haupt start" data-a="ekStart">Einkaufen starten</button><button class="rund" data-a="ekMehr" aria-label="Mehr: Kalender, Laufweg, Vorrat, Teilen">${BILD.mehr}</button></div>`;
+/** Blendet bei waagerechten Leisten die Kante aus, hinter der es weitergeht */
+function kantenZeigen(el) {
+  const rest = el.scrollWidth - el.clientWidth - el.scrollLeft;
+  el.style.setProperty('--ml', el.scrollLeft > 2 ? '24px' : '0px');
+  el.style.setProperty('--mr', rest > 2 ? '32px' : '0px');
+}
+document.addEventListener('scroll', (ev) => { if (ev.target.matches?.('.streifen, .listen')) kantenZeigen(ev.target); }, true);
+addEventListener('resize', () => document.querySelectorAll('.streifen, .listen').forEach(kantenZeigen));
 /** Alles unter dem Eingabefeld neu zeichnen; weg: wohin verschwindende Kacheln fliegen ("wagen") */
 function ekZeigen({ bewegt = true, weg = '' } = {}) {
   if (ek.modus) modusZeigen(weg);
   if (route().seite !== 'einkauf' || !$('#ek-liste')) return;
   const liste = aktiveListe(), offen = postenIn(liste.id, false), wagen = postenIn(liste.id, true);
   $('#ek-listen').innerHTML = Speicher.daten.listen.map((l) => { const n = postenIn(l.id, false).length; return `<button class="listentab" data-a="ekListe" data-id="${esc(l.id)}" aria-pressed="${l === liste}" aria-label="Liste ${esc(l.name)}, ${n} offen">${esc(l.name)}${n ? `<span>${n}</span>` : ''}</button>`; }).join('') + `<button class="listentab neu" data-a="ekListeNeu" aria-label="Neue Liste">${icon.plus}</button>`;
+  kantenZeigen($('#ek-listen'));
   ekVorschlaege(offen);
   $('.ek').classList.toggle('istleer', !offen.length);
   const malen = () => {
@@ -1848,7 +1865,8 @@ function postenTeile(p) {
 }
 function kachelHtml(p) {
   const t = postenTeile(p);
-  return `<button class="kachel" data-a="ekKauf" data-p="${esc(p.id)}" data-f="p:${esc(p.id)}" aria-label="${esc(t.ansage)}. Als gekauft markieren">${t.regel}<span class="emoji" aria-hidden="true">${esc(emojiVon(t.lm))}</span><b>${esc(t.lm.name)}</b><span class="m">${esc(t.menge)}</span>${p.notiz ? `<span class="notiz">${esc(p.notiz)}</span>` : ''}${t.vorrat ? `<span class="vorrat">Vorrat: ${esc(t.vorrat)}</span>` : ''}</button>`;
+  const zusatz = [p.notiz && `<i>${esc(p.notiz)}</i>`, t.vorrat && `Vorrat: ${esc(t.vorrat)}`].filter(Boolean).join(' · ');
+  return `<button class="kachel" data-a="ekKauf" data-p="${esc(p.id)}" data-f="p:${esc(p.id)}" aria-label="${esc(t.ansage)}. Als gekauft markieren">${t.regel}<span class="emoji" aria-hidden="true">${esc(emojiVon(t.lm))}</span><b>${esc(t.lm.name)}</b><span class="zusatz">${zusatz}</span><span class="m">${esc(t.menge)}</span></button>`;
 }
 function zeileHtml(p) {
   const t = postenTeile(p);
@@ -1875,6 +1893,7 @@ function ekVorschlaege(offen) {
   $('#ek-vor').innerHTML = `<div class="ekvor"><div class="segmente" role="group" aria-label="Vorschläge">${Object.entries(namen).map(([k, n]) => `<button data-a="ekBereich" data-k="${k}" aria-pressed="${k === b}">${n}${k === 'faellig' && v.faellig.length ? ` <span>${v.faellig.length}</span>` : ''}</button>`).join('')}</div>
     ${html.length ? `<div class="streifen" data-b="${b}">${html.join('')}</div>` : `<p class="leise">${b === 'faellig' ? 'Nichts fällig. Wie oft du etwas kaufst, stellst du ein, wenn du eine Kachel gedrückt hältst.' : 'Noch nichts gekauft oder alles steht schon auf der Liste.'}</p>`}</div>`;
   if (links) $('.ekvor .streifen').scrollLeft = links;
+  if ($('.ekvor .streifen')) kantenZeigen($('.ekvor .streifen'));
 }
 
 /** Zeichnet neu und lässt gebliebene Kacheln gleiten, neue aufpoppen und entfernte wegfliegen (nur transform und opacity) */
